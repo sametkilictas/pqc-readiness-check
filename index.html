@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121117">
+<title>Post-Quantum Readiness Check</title>
+<meta name="description" content="Check how ready your infrastructure is for post-quantum cryptography. A plain-language briefing, a nine-question self-assessment across seven layers, and a dated migration plan to take away.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Post-Quantum Readiness Check">
+<meta property="og:description" content="RSA and elliptic curves have retirement dates. Check seven layers of your infrastructure and leave with a dated migration plan.">
+<meta property="og:url" content="https://sametkilictas.github.io/pqc-readiness-check/">
+<meta property="og:image" content="https://sametkilictas.github.io/pqc-readiness-check/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Post-Quantum Readiness Check. RSA and elliptic curves have retirement dates.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sametkilictas.github.io/pqc-readiness-check/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Plan: one committed dark world. Colour carries meaning only: four status colours for readiness, IBM blue for vendor content, everything else ink on graphite. Left-aligned, 1120px max. The 3D layer stack is the one loud element. */
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:local("IBM Plex Sans"),url(fonts/IBMPlexSans-Regular-Latin1.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:local("IBM Plex Sans SemiBold"),url(fonts/IBMPlexSans-SemiBold-Latin1.woff2) format("woff2")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:local("IBM Plex Mono"),url(fonts/IBMPlexMono-Regular-Latin1.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#121117;--surface:#1a1921;--raised:#23222c;--line:#33313e;--line-2:#4b485a;--ink:#f1eff6;--ink-2:#b1aec0;--ink-3:#85829a;--crit:#dc3c3d;--serious:#f18a59;--warn:#fbb315;--good:#0aac23;--ibm:#78a9ff;--ibm-fill:#0f62fe;--paper:#f4f4f7;--paper-ink:#16151c;--display:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--max:1120px;--gut:clamp(16px,4vw,40px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--display);font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0;max-width:64ch}
+a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.sec{padding:clamp(56px,9vw,112px) 0;border-top:1px solid var(--line);scroll-margin-top:52px}
+.sec h2{font-size:clamp(2rem,5.2vw,3.2rem);letter-spacing:-.025em}
+.lede{font-size:clamp(1.05rem,2.2vw,1.22rem);color:var(--ink-2);margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font:600 16px/1 var(--body);text-decoration:none;border:1px solid var(--ink);cursor:pointer;background:none}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,24px)}
+.src{margin-top:28px;font-size:14px;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+.top{position:sticky;top:0;z-index:50;background:rgba(18,17,23,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:52px;position:relative}
+.brand{font:600 17px/1 var(--display);letter-spacing:.01em;white-space:nowrap;text-decoration:none}
+.brand .long{display:none}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0;position:relative}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:8px 10px;font-size:14.5px;color:var(--ink-2);text-decoration:none;white-space:nowrap;border-radius:6px}
+.nav a.on{color:var(--ink);background:var(--raised)}
+.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+@media(min-width:720px){.brand .long{display:inline}.brand .short{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="short">PQ Check</span><span class="long">Post-Quantum Readiness Check</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#now">Latest</a>
+      <a href="#risk">Risk</a>
+      <a href="#market">Markets</a>
+      <a href="#dates">Dates</a>
+      <a href="#check">Check</a>
+      <a href="#plan">Plan</a>
+      <a href="#ibm">IBM</a>
+    </nav>
+  </div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<style>
+.hero{position:relative;overflow:hidden}
+#lattice{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(18,17,23,.94) 0%,rgba(18,17,23,.7) 55%,rgba(18,17,23,.25) 100%),linear-gradient(180deg,rgba(18,17,23,0) 40%,var(--bg) 96%)}
+.hero-in{position:relative;z-index:1;padding-top:clamp(44px,9vw,120px);padding-bottom:clamp(44px,8vw,104px)}
+.stamp{font:400 14px/1.3 var(--mono);color:var(--ink-2)}
+.hero h1{font-size:clamp(2.5rem,8.3vw,5.4rem);line-height:.98;letter-spacing:-.035em;max-width:13ch;margin-top:18px}
+.hero .lede{max-width:56ch;margin-top:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .note{margin-top:22px;font-size:14.5px;color:var(--ink-2);max-width:56ch}
+.stale{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;margin-top:18px;padding:12px 14px;border:1px solid var(--line-2);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--surface);font-size:.95rem;max-width:62ch}
+.stale svg{margin-top:3px}
+.latcap{position:relative;z-index:1;padding-bottom:18px}
+.latcap p{font-size:13px;color:var(--ink-3);max-width:46ch}
+@media(min-width:820px){.hero::after{background:linear-gradient(90deg,var(--bg) 0%,rgba(18,17,23,.86) 36%,rgba(18,17,23,0) 74%)}.latcap p{margin-left:auto;text-align:right}}
+</style>
+<header class="hero" id="top">
+  <canvas id="lattice" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <p class="stamp">Last updated <time id="stamp-date"></time><span id="stamp-age"></span></p>
+    <h1>RSA and elliptic curves have retirement dates.</h1>
+    <p class="lede">The public-key cryptography behind almost everything online is being replaced. Governments have set the dates, browsers and large providers are moving early, and data sent today can be stored and opened later. Find out where your infrastructure stands and leave with a dated plan.</p>
+    <div class="cta">
+      <a class="btn solid" href="#check">Check my infrastructure</a>
+      <a class="btn" href="#now">See the latest</a>
+    </div>
+    <p class="note">Unofficial briefing. The plan works with any supplier and shows where IBM can help.</p>
+    <p class="stale" data-stale hidden></p>
+  </div>
+  <div class="wrap latcap"><p>Behind the text: a point lattice. The new standards hide keys in lattices like this one, in hundreds of dimensions.</p></div>
+</header>
+
+<style>
+.tl{list-style:none;margin:40px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.tl time{font:500 15px/1.5 var(--mono);color:var(--ink-2)}
+.tl h3{font:600 1.14rem/1.3 var(--body)}
+.tl p{color:var(--ink-2);margin-top:6px;font-size:.98rem}
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:36px}
+.ledger>div{background:var(--surface);padding:22px}
+.ledger h3{font:600 1rem/1.2 var(--body);margin-bottom:10px}
+.ledger ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:.96rem;display:grid;gap:8px}
+@media(min-width:720px){.tl li{grid-template-columns:110px minmax(0,1fr);gap:28px}}
+@media(min-width:980px){.now-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;align-items:start}.now-grid .ledger{grid-template-columns:1fr;margin-top:40px;position:sticky;top:76px}}
+.asof{font:400 14px/1.4 var(--mono);color:var(--ink-2);margin-top:10px}
+.period{font-size:clamp(1.3rem,3.2vw,1.7rem);line-height:1.2;letter-spacing:-.015em;margin-top:44px}
+.tl h4{font:600 1.14rem/1.3 var(--body)}
+.ledger h4{font:600 1rem/1.2 var(--body);margin-bottom:10px}
+.now-grid .tl{margin-top:16px}
+.now-grid .ledger{margin-top:28px}
+@media(min-width:980px){.now-grid .ledger{margin-top:16px}}
+</style>
+<section class="sec" id="now" aria-labelledby="now-h">
+  <div class="wrap">
+    <h2 id="now-h">Latest developments</h2>
+    <p class="asof" id="now-asof"></p>
+    <p class="stale" data-stale hidden></p>
+    <p class="lede">Almost everything online is protected by two kinds of maths, RSA and elliptic curves. A large enough quantum computer could solve both, so in 2024 NIST published replacements known as post-quantum cryptography, or PQC. The switch was planned to run to 2035, and the schedule has been tightening since.</p>
+    <h3 class="period" id="now-period"></h3>
+    <div class="now-grid">
+      <ol class="tl" id="now-tl"></ol>
+      <div class="ledger" id="now-ledger"></div>
+    </div>
+    <p class="src"><a href="#sources" data-src="g-now">Sources for this section</a></p>
+  </div>
+</section>
+
+<style>
+.risk-grid{display:grid;gap:24px;margin-top:40px}
+.fig h3{font:600 1.08rem/1.3 var(--body)}
+.fig .sub{color:var(--ink-2);font-size:.92rem;margin-top:4px}
+#qsvg{display:block;width:100%;margin-top:12px;overflow:visible}
+#qsvg .ax{font:400 12px var(--body);fill:var(--ink-2)}
+#qsvg .pl{font:500 12.5px var(--body);fill:var(--ink)}
+#qsvg .hit{fill:transparent;cursor:pointer;outline:none}
+#qsvg .hit:focus-visible{stroke:var(--ink);stroke-width:2}
+.fig .cap{color:var(--ink-2);font-size:.92rem;margin-top:12px}
+.fig details{margin-top:12px;font-size:.92rem}
+.fig summary{cursor:pointer;color:var(--ink-2)}
+.fig table{border-collapse:collapse;width:100%;margin-top:10px;font-variant-numeric:tabular-nums}
+.fig th,.fig td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}
+.fig th{font-weight:500;color:var(--ink-2)}
+.tbl{overflow-x:auto}
+.risk-txt{display:grid;gap:22px;align-content:start}
+.risk-txt h3{font:600 1.14rem/1.3 var(--body)}
+.risk-txt p{color:var(--ink-2);margin-top:8px;font-size:.98rem}
+.hndl{margin-top:56px;display:grid;gap:28px}
+.hndl h3{font-size:clamp(1.6rem,4vw,2.2rem)}
+.hndl>div>p{color:var(--ink-2);margin-top:12px}
+.sl{display:grid;gap:4px}
+.sl label{display:flex;justify-content:space-between;gap:12px;font-size:15px;align-items:baseline}
+.sl output{font:500 15px var(--mono);white-space:nowrap}
+.sl input{width:100%;height:32px;accent-color:#f1eff6;margin:0}
+.sliders{display:grid;gap:14px}
+.mfig{margin-top:22px}
+.mrow{display:grid;gap:4px;margin-top:10px}
+.mrow span{font-size:13px;color:var(--ink-2)}
+.mtrack{position:relative;height:18px}
+.mbar{position:absolute;top:0;height:18px;background:var(--ink-2);border-radius:0 4px 4px 0;min-width:2px}
+.mbar.life{background:var(--ink)}
+.mbar.over{background:repeating-linear-gradient(135deg,var(--crit) 0 6px,#a82627 6px 10px)}
+.mplot{position:relative;padding-bottom:30px}
+.mline{position:absolute;top:0;bottom:22px;width:2px;background:var(--crit);margin-left:-1px}
+.mline b{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font:500 12.5px var(--mono);white-space:nowrap;color:var(--ink)}
+.mline b.l{left:auto;right:-2px;transform:none}
+.mline b.r{left:-2px;transform:none}
+.mverdict{margin-top:16px;padding:14px 16px;border-left:3px solid var(--ink-3);background:var(--raised);border-radius:0 8px 8px 0;font-size:.98rem}
+.mverdict.bad{border-left-color:var(--crit)}
+.mverdict.ok{border-left-color:var(--good)}
+@media(min-width:900px){.risk-grid{grid-template-columns:1.25fr .75fr}.hndl{grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start}}
+</style>
+<section class="sec" id="risk" aria-labelledby="risk-h">
+  <div class="wrap">
+    <h2 id="risk-h">Two clocks are running</h2>
+    <p class="lede">The first counts down to a quantum computer big enough to break today's public keys. The second is newer: AI systems that find shortcuts in the maths itself.</p>
+    <div class="risk-grid">
+      <figure class="card fig" style="margin:0">
+        <h3>Qubits needed to break RSA-2048, by published estimate</h3>
+        <p class="sub">Physical qubits, log scale. Every estimate assumes hardware that does not exist yet.</p>
+        <div id="qchart"><svg id="qsvg" role="img"></svg></div>
+        <p class="cap">These are papers, not demonstrations, and they assume different kinds of machine. The direction is what matters: each new error-correction scheme cuts the requirement again.</p>
+        <details><summary>View as table</summary>
+          <div class="tbl"><table>
+            <thead><tr><th>Published</th><th>Physical qubits</th><th>Assumption</th></tr></thead>
+            <tbody id="q-tbody"></tbody>
+          </table></div>
+        </details>
+      </figure>
+      <div class="risk-txt" id="risk-txt"></div>
+    </div>
+
+    <div class="hndl">
+      <div>
+        <h3>Why waiting already costs you</h3>
+        <p>Encrypted traffic can be copied today and opened years later. Agencies call it harvest now, decrypt later, and the NSA says adversaries are already collecting. The test is simple: will your data still matter when the lock fails?</p>
+        <p>A rule of thumb from cryptographer Michele Mosca: if the years your data must stay secret plus the years you need to migrate come to more than the years the lock will hold, you are already late.</p>
+      </div>
+      <div class="card">
+        <div class="sliders">
+          <div class="sl"><label for="mx">Years your data must stay secret <output id="mxo" for="mx"></output></label><input type="range" id="mx" min="1" max="30" step="1" value="10"></div>
+          <div class="sl"><label for="my">Years you need to migrate <output id="myo" for="my"></output></label><input type="range" id="my" min="1" max="15" step="1" value="5"></div>
+          <div class="sl"><label for="mz">Years until today's algorithms fail <output id="mzo" for="mz"></output></label><input type="range" id="mz" min="1" max="20" step="1" value="8"></div>
+        </div>
+        <div class="mfig" id="mfig" role="img" aria-label="Timeline comparing migration time and data lifetime with the year the lock fails">
+          <div class="mplot">
+            <div class="mrow"><span>Migration</span><div class="mtrack"><i class="mbar" id="mb-mig" style="left:0;width:33%"></i></div></div>
+            <div class="mrow"><span>Data sent on the last unprotected day must stay secret</span><div class="mtrack"><i class="mbar life" id="mb-sec" style="left:33%;width:60%"></i><i class="mbar over" id="mb-exp" style="left:53%;width:40%"></i></div></div>
+            <div class="mline" id="mb-line" style="left:53%"><b id="mb-lab">lock fails</b></div>
+          </div>
+        </div>
+        <p class="mverdict bad" id="mverdict">With the starting values, data is readable for 7 years while it still has to be secret.</p>
+        <p class="src" style="margin-top:12px">Nobody knows the third number. NIST retires RSA and elliptic curves after 2030 and bans them after 2035.</p>
+      </div>
+    </div>
+    <p class="src"><a href="#sources" data-src="g-risk">Sources for this section</a></p>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:40px}
+.tile b{display:block;font:600 clamp(2.1rem,6.5vw,2.9rem)/1 var(--body)}
+.tile span{display:block;color:var(--ink-2);font-size:.95rem;margin-top:10px}
+@media(max-width:559px){.tile{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px}.tile b{font-size:1.85rem}.tile span{margin-top:0}}
+.mk-grid{display:grid;gap:24px;margin-top:24px}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center;padding:8px 0;border-radius:4px}
+.mv-n{font-size:.95rem}
+.mv-n i{font-style:normal;color:var(--ink-2);font-size:.86rem;margin-left:6px;white-space:nowrap}
+.mv-v{text-align:right;font:500 .95rem var(--body);font-variant-numeric:tabular-nums}
+.mv-b{grid-column:1 / -1;position:relative;height:14px}
+.mv-b::before{content:"";position:absolute;left:var(--zero,35.9%);top:-5px;bottom:-5px;width:1px;background:var(--line-2)}
+.mv-b i{position:absolute;top:0;height:14px;background:var(--ink-2);border-radius:0 4px 4px 0}
+.mv-b i.neg{border-radius:4px 0 0 4px}
+.mv:hover .mv-b i,.mv:focus-visible .mv-b i{background:var(--ink)}
+.reading{display:grid;gap:14px;align-content:start}
+.reading h3{font:600 1.14rem/1.3 var(--body)}
+.reading ol{margin:0;padding-left:20px;display:grid;gap:12px;color:var(--ink-2);font-size:.98rem}
+.reading ol b{color:var(--ink);font-weight:600}
+.gap h3{font-size:clamp(1.6rem,4vw,2.2rem);margin-top:56px}
+.meters{margin-top:20px;display:grid}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.mt-n{font-size:.98rem}
+.mt-n i{display:block;font-style:normal;color:var(--ink-2);font-size:.86rem}
+.mt-b{grid-column:1 / -1;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.mt-b i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:4px}
+.mt-v{text-align:right;font:600 1.05rem var(--body);grid-row:1;grid-column:2}
+@media(min-width:760px){.mv{grid-template-columns:minmax(0,230px) minmax(0,1fr) 64px}.mv-b{grid-column:2;grid-row:1}.mv-v{grid-column:3}.mt{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px}.mt-b{grid-column:2;grid-row:1}.mt-v{grid-column:3}}
+@media(min-width:900px){.mk-grid{grid-template-columns:1.2fr .8fr}}
+</style>
+<section class="sec" id="market" aria-labelledby="market-h">
+  <div class="wrap">
+    <h2 id="market-h"></h2>
+    <p class="lede" id="market-lede"></p>
+    <div class="tiles" id="market-tiles"></div>
+    <div class="mk-grid">
+      <figure class="card fig" style="margin:0">
+        <h3 id="moves-title"></h3>
+        <p class="sub">Percent change. Windows differ and are named on each row.</p>
+        <div style="margin-top:14px" id="moves"></div>
+        <p class="cap" id="moves-note"></p>
+      </figure>
+      <div class="reading">
+        <h3>A reading for people who run infrastructure</h3>
+        <ol id="reading"></ol>
+        <p class="src" style="margin-top:0">An interpretation, not investment advice.</p>
+      </div>
+    </div>
+    <div class="gap">
+      <h3 id="gap-title"></h3>
+      <p class="lede" id="gap-lede"></p>
+      <div class="meters" id="meters"></div>
+    </div>
+    <p class="src"><a href="#sources" data-src="g-market">Sources for this section</a></p>
+  </div>
+</section>
+
+<style>
+.runway{margin:32px 0 0;padding:10px 8px 14px}
+#rw-svg{display:block;width:100%}
+#rw-svg .ax{font:400 12px var(--body);fill:var(--ink-2)}
+#rw-svg .hit{fill:transparent;cursor:pointer;outline:none}
+#rw-svg .hit:focus-visible{stroke:var(--ink);stroke-width:2}
+.runway figcaption{font-size:.9rem;color:var(--ink-2);padding:6px 10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:none;font-size:14.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dates{list-style:none;padding:0;margin:24px 0 0}
+.dates li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}
+.dates .when{font:500 14px/1.5 var(--mono);color:var(--ink-2)}
+.dates .left{grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right;font:500 14px var(--mono);color:var(--ink-2);white-space:nowrap}
+.dates .what{grid-column:1}
+.dates .what b{font-weight:600}
+.dates .what span{display:block;color:var(--ink-2);font-size:.93rem;margin-top:2px}
+.dates .what .tag{display:inline-block;margin-top:0;font-size:12.5px}
+.dates li.next .left{color:var(--ink);font:600 1.35rem/1 var(--body)}
+.dates li.past{opacity:.55}
+.dates.short li.more{display:none}
+#dates-more{margin-top:20px;min-height:44px;font-size:15px}
+.tag{display:inline-block;font:400 12.5px/1.5 var(--body);border:1px solid var(--line-2);border-radius:4px;padding:0 6px;color:var(--ink-2);margin-left:8px;white-space:nowrap;vertical-align:1px}
+.undated{margin-top:20px}
+.undated b{font-weight:600}
+.undated p{color:var(--ink-2);font-size:.95rem;margin-top:4px}
+@media(min-width:760px){.dates li{grid-template-columns:170px minmax(0,1fr) auto;align-items:baseline}.dates .what{grid-column:2;grid-row:1}.dates .left{grid-column:3;grid-row:1}}
+</style>
+<section class="sec" id="dates" aria-labelledby="dates-h">
+  <div class="wrap">
+    <h2 id="dates-h">Dates already on the calendar</h2>
+    <p class="lede">Governments, browsers and large providers have set these. The countdowns update each day.</p>
+    <figure class="card runway" id="runway">
+      <svg id="rw-svg" role="img" aria-label="Milestones drawn in perspective in four lanes: United States, United Kingdom, European Union, and industry. The nearer a point, the sooner the date."></svg>
+      <figcaption>Every upcoming milestone at its true distance from today. Nearer is sooner. The list below has the detail.</figcaption>
+    </figure>
+    <div class="chips" role="group" aria-label="Filter dates" id="date-chips"></div>
+    <ol class="dates" id="dates-list"></ol>
+    <button class="btn" type="button" id="dates-more" hidden>Show all dates</button>
+    <div id="undated"></div>
+    <p class="src"><a href="#sources" data-src="g-dates">Sources for this section</a></p>
+  </div>
+</section>
+
+<style>
+.check-grid{display:grid;gap:20px;margin-top:36px;grid-template-areas:"stack" "q" "result"}
+.stack-col{grid-area:stack;min-width:0}
+#stack{position:relative;margin:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#stack-svg{display:block;overflow:visible;cursor:grab}
+#stack-svg polygon{stroke-width:1;stroke-linejoin:round}
+.slab{cursor:pointer}
+#stack-labels{position:absolute;inset:0;pointer-events:none;transition:opacity .35s}
+#stack-labels.hide{opacity:0}
+.slab-label{position:absolute;pointer-events:auto;display:grid;grid-template-columns:16px minmax(0,1fr);gap:0 8px;align-items:center;text-align:left;background:none;border:0;padding:3px 6px;border-radius:6px;cursor:pointer;height:40px}
+.slab-label svg{grid-row:1 / span 2}
+.slab-label b{font:600 14.5px/1.1 var(--display);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slab-label i{grid-column:2;font:400 12.5px/1.2 var(--body);color:var(--ink-2);font-style:normal}
+.slab-label.sel{background:var(--raised)}
+.stack-cap{font-size:13.5px;color:var(--ink-3);margin-top:6px}
+.q{grid-area:q;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);min-width:0;align-self:start}
+.q-prog{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.q-prog span{height:6px;border-radius:3px;background:var(--line)}
+.q-prog span.done{background:var(--ink-2)}
+.q-prog span.cur{outline:2px solid var(--ink);outline-offset:1px}
+.q-count{font:500 13px var(--mono);color:var(--ink-2);margin-top:16px}
+.q h3{font-size:clamp(1.45rem,4.4vw,1.8rem);margin-top:6px;outline:none}
+.q .help{color:var(--ink-2);font-size:.95rem;margin-top:6px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;text-align:left;padding:13px 14px;border-radius:10px;border:1px solid var(--line-2);background:none;cursor:pointer;font-size:.97rem;line-height:1.38;min-height:52px}
+.opt:hover{background:var(--raised)}
+.opt[aria-checked="true"]{border-color:var(--ink);background:var(--raised)}
+.opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-3);margin-top:2px}
+.opt[aria-checked="true"] .dot{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 48%)}
+.q-nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+.q-nav .btn{min-height:44px;padding:0 16px;font-size:15px}
+.q-nav .btn[disabled]{opacity:.35;cursor:default}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink-2);font-size:14px}
+.result{grid-area:result;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:12px;min-width:0;align-self:start}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font:600 clamp(3.2rem,11vw,4.6rem)/.9 var(--body)}
+.score span{color:var(--ink-2)}
+.smeter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.smeter i{display:block;height:100%;width:0;border-radius:4px;background:var(--ink-2);transition:width .6s}
+.result .v{font-size:1rem}
+.result .p{color:var(--ink-2);font-size:.95rem}
+@media(min-width:900px){.check-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"stack q" "result q";gap:24px 40px}}
+</style>
+<section class="sec" id="check" aria-labelledby="check-h">
+  <div class="wrap">
+    <h2 id="check-h">Check your infrastructure</h2>
+    <p class="lede">Nine questions, about two minutes. Pick the statement closest to today. Your answers stay in this browser.</p>
+    <div class="check-grid">
+      <div class="stack-col">
+        <figure id="stack" aria-label="Your infrastructure as seven layers. Each layer takes a colour and a status when you answer its question.">
+          <svg id="stack-svg" aria-hidden="true"></svg>
+          <div id="stack-labels"></div>
+        </figure>
+        <p class="stack-cap">Drag sideways to turn the stack. Select a layer to answer or change it.</p>
+      </div>
+      <div class="q" id="qcard"></div>
+      <div class="result" id="result">
+        <div class="score"><b id="r-score">&ndash;</b><span>out of 100</span></div>
+        <div class="smeter" aria-hidden="true"><i id="r-meter"></i></div>
+        <p class="v" id="r-verdict">0 of 9 answered. Your score appears when you finish.</p>
+        <p class="p" id="r-pri"></p>
+        <div><a class="btn solid" id="r-go" href="#plan" hidden>See my plan</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sheet-wrap{position:relative;isolation:isolate;margin-top:40px}
+.sheet-wrap::before,.sheet-wrap::after{content:"";position:absolute;inset:0 7px -7px 7px;background:#cfced9;border-radius:6px;z-index:-1}
+.sheet-wrap::after{inset:0 14px -14px 14px;background:#aeadba;z-index:-2}
+.sheet{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:clamp(18px,4.5vw,52px);box-shadow:0 34px 80px -34px rgba(0,0,0,.9);overflow-wrap:anywhere}
+.sheet :focus-visible{outline-color:var(--paper-ink)}
+.sheet p{max-width:70ch}
+.flag{background:#16151c;color:#f4f4f7;border-radius:6px;padding:10px 14px;font-size:.95rem;margin-bottom:20px}
+.sheet .meta{font:500 13px var(--mono);color:#5b5967}
+.sheet h3{font:700 clamp(1.8rem,5.4vw,2.7rem)/1.02 var(--display);margin-top:6px;letter-spacing:-.01em}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px;margin-top:20px;padding:18px 0;border-top:2px solid var(--paper-ink);border-bottom:1px solid #c9c7d2}
+.sum span{display:block;font-size:13px;color:#5b5967}
+.sum b{display:block;font:600 1.5rem/1.2 var(--body)}
+.sum i{display:block;font-style:normal;font-size:.9rem;color:#44424e;margin-top:4px}
+.sum ul{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:#44424e;display:grid;gap:4px}
+.lay{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}
+.lay li{display:inline-flex;align-items:center;gap:6px;font-size:.9rem}
+.lay li em{font-style:normal;color:#5b5967}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.pbtn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--paper-ink);background:none;color:var(--paper-ink);font:600 15px var(--body);cursor:pointer}
+.pbtn.solid{background:var(--paper-ink);color:var(--paper)}
+.exp-msg{font-size:.9rem;color:#44424e;flex-basis:100%;min-height:1.2em}
+#copybox{width:100%;min-height:160px;margin-top:10px;font:13px/1.5 var(--mono);padding:10px;border:1px solid #9d9bab;border-radius:6px;background:#fff;color:#16151c}
+.hz{margin-top:26px;border-top:2px solid var(--paper-ink);padding-top:12px}
+.hz>summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;cursor:pointer;list-style:none}
+.hz>summary::-webkit-details-marker{display:none}
+.hz>summary .n{font:500 13px var(--mono);color:#44424e;white-space:nowrap}
+.hz>summary .n::after{content:"  +";font-weight:600;white-space:pre}
+.hz[open]>summary .n::after{content:"  \2212"}
+.hz h4{font:600 1.35rem/1.2 var(--display);display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+.hz h4 small{font:500 13px var(--mono);color:#5b5967}
+.hz>p{font-size:.92rem;color:#44424e;margin-top:2px}
+.act{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid #d6d4de;margin-top:12px}
+.act+.act{margin-top:0}
+.act input{width:22px;height:22px;margin:1px 0 0;accent-color:#16151c}
+.act label{font-weight:600;line-height:1.42;display:block;cursor:pointer}
+.act input:checked+div label{text-decoration:line-through;color:#5b5967}
+.act .done{color:#44424e;font-size:.94rem;margin-top:6px}
+.act .dl{display:inline-block;font:500 12.5px var(--mono);border:1px solid #16151c;border-radius:4px;padding:1px 6px;margin-top:8px}
+.ibm-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.ibm-row>span{font-size:12.5px;color:#0043ce;font-weight:600;margin-right:2px}
+.ibm-chip{font-size:12.5px;font-weight:500;color:#0043ce;border:1px solid #0f62fe;border-radius:4px;padding:1px 7px;background:#edf5ff}
+.act details{margin-top:8px;font-size:.93rem;color:#44424e}
+.act summary{cursor:pointer;color:#16151c;font-weight:500}
+.act details p{margin-top:6px}
+.act details p.ib{color:#0043ce}
+.keep ul{margin:10px 0 0;padding-left:18px;font-size:.95rem;color:#44424e;display:grid;gap:6px}
+.fine{font-size:.85rem;color:#5b5967;margin-top:28px;padding-top:14px;border-top:1px solid #c9c7d2}
+@media print{.top,.hero,.sec:not(#plan),.foot,#sources-view,#tip,.exp,#copybox,#plan h2,#plan .lede{display:none!important}body{background:#fff;color:#16151c}.sec{border:0;padding:0}.wrap{max-width:none;padding:0}.sheet-wrap{margin:0}.sheet-wrap::before,.sheet-wrap::after{display:none}.sheet{box-shadow:none;padding:0;border-radius:0;background:#fff}.act{break-inside:avoid}.flag{border:1px solid #16151c;background:none;color:#16151c}}
+</style>
+<section class="sec" id="plan" aria-labelledby="plan-h">
+  <div class="wrap">
+    <h2 id="plan-h">Your plan</h2>
+    <p class="lede">Every step is written so any supplier can deliver it. Blue marks where IBM has a product or service for it.</p>
+    <div class="sheet-wrap"><article class="sheet" id="sheet"></article></div>
+  </div>
+</section>
+
+<style>
+.ibm-grid{display:grid;gap:16px;margin-top:40px}
+.pf{border:1px solid var(--line);border-top:3px solid var(--ibm-fill);border-radius:12px;padding:clamp(16px,3vw,24px);background:var(--surface);min-width:0}
+.pf>h3{font-size:1.55rem}
+.pf>p{color:var(--ink-2);font-size:.95rem;margin-top:4px}
+.pf-cols{display:grid;gap:22px 24px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:18px}
+.pf-col h4{font:600 .95rem/1.2 var(--body);color:var(--ibm);padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.pf-col ul{list-style:none;margin:0;padding:0}
+.pf-col li{padding:11px 0;border-bottom:1px solid var(--line)}
+.pf-col li b{display:block;font-weight:600;font-size:.98rem}
+.pf-col li span{display:block;color:var(--ink-2);font-size:.89rem;line-height:1.42;margin-top:3px}
+.pf-col li em{display:none;font-style:normal;font-size:12.5px;font-weight:600;color:#fff;background:var(--ibm-fill);border-radius:4px;padding:2px 8px;margin-top:8px;line-height:1.35}
+.pf-col li.hit em{display:inline-block}
+.ibm-more{display:grid;gap:16px;margin-top:16px}
+.waves{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0}
+.waves li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.waves time{font:500 14px/1.5 var(--mono);color:var(--ibm)}
+.waves b{font-weight:600}
+.waves span{display:block;color:var(--ink-2);font-size:.92rem}
+.starts{margin:14px 0 0;padding-left:20px;display:grid;gap:12px;color:var(--ink-2);font-size:.96rem}
+.starts b{color:var(--ink);font-weight:600}
+.std{margin-top:16px}
+.std h3{font:600 1.14rem/1.3 var(--body)}
+.std dl{display:grid;grid-template-columns:1fr;gap:0;margin:12px 0 0}
+.std dt{font:500 14.5px var(--mono);padding-top:10px;border-top:1px solid var(--line)}
+.std dd{margin:2px 0 10px;color:var(--ink-2);font-size:.93rem}
+@media(min-width:760px){.std dl{grid-template-columns:230px minmax(0,1fr)}.std dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}.std dt{padding:10px 0}}
+@media(min-width:980px){.ibm-grid{grid-template-columns:1.5fr 1fr}.ibm-more{grid-template-columns:1fr 1fr}}
+</style>
+<section class="sec" id="ibm" aria-labelledby="ibm-h">
+  <div class="wrap">
+    <h2 id="ibm-h">Where IBM fits</h2>
+    <p class="lede">IBM works on this problem from the algorithms up. Its researchers co-developed the new standards, its platforms ship with them, and it sells software and services for the migration. These are the pieces named in the plan.</p>
+    <p class="asof" id="ibm-asof"></p>
+    <div class="ibm-grid">
+      <div class="pf">
+        <h3>Post-quantum built into IBM technology</h3>
+        <p>Already in the infrastructure and software.</p>
+        <div class="pf-cols" id="ibm-built"></div>
+      </div>
+      <div class="pf">
+        <h3>IBM offerings for the migration</h3>
+        <p>Software and consulting.</p>
+        <div class="pf-cols" id="ibm-offer"></div>
+      </div>
+    </div>
+    <div class="ibm-more">
+      <div class="pf">
+        <h3>IBM's own schedule</h3>
+        <p id="ibm-sched-note"></p>
+        <ol class="waves" id="ibm-waves"></ol>
+        <p style="margin-top:12px" id="ibm-zero"></p>
+      </div>
+      <div class="pf">
+        <h3>Ways to start this week</h3>
+        <ol class="starts" id="ibm-starts"></ol>
+      </div>
+    </div>
+    <div class="card std">
+      <h3>Open standards behind every step</h3>
+      <p style="color:var(--ink-2);font-size:.95rem;margin-top:6px">Ask any supplier for these by name. None of them belongs to a vendor.</p>
+      <dl id="std-list"></dl>
+    </div>
+    <p class="src"><a href="#sources" data-src="g-ibm">Sources for this section</a></p>
+  </div>
+</section>
+
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--ink-2);font-size:.92rem}
+.foot p+p{margin-top:10px}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <p>A personal project by Samet Kilictas, who works at IBM. It is unofficial and not an IBM publication. It features IBM offerings by design, and the steps themselves work with any supplier. The check is a self-assessment and does not scan anything. It is not legal, security or investment advice.</p>
+    <p><span id="foot-asof"></span> <a href="#sources" data-src="g-method">Sources and method</a></p>
+  </div>
+</footer>
+</div>
+
+<style>
+#sources-view{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:none}
+#sources-view.open{display:block}
+.sv-top{position:sticky;top:0;background:rgba(18,17,23,.94);border-bottom:1px solid var(--line);z-index:1}
+.sv-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.sv-top h2{font-size:1.4rem}
+.sv-top .btn{min-height:40px;padding:0 14px;font-size:15px}
+.sv-body{padding-top:28px;padding-bottom:72px}
+.sv-body h3{font:600 1.2rem/1.3 var(--body);margin-top:36px;scroll-margin-top:76px}
+.sv-body h3:first-child{margin-top:0}
+.sv-body>p{color:var(--ink-2);margin-top:10px;font-size:.96rem}
+.sv-body ul{margin:12px 0 0;padding-left:20px;display:grid;gap:9px;font-size:.95rem;color:var(--ink-2)}
+.sv-body li a{color:var(--ink);overflow-wrap:anywhere}
+#tip{position:fixed;z-index:120;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.35;max-width:250px;opacity:0;left:0;top:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{display:block;font-size:15px}
+</style>
+<section id="sources-view" aria-labelledby="sv-h">
+  <div class="sv-top"><div class="wrap"><h2 id="sv-h">Sources and method</h2><a class="btn" id="sv-back" href="#top">Back to the briefing</a></div></div>
+  <div class="wrap sv-body">
+    <div id="sv-groups"></div>
+    <h3 id="g-method">Method</h3>
+    <p>Each of the seven layers scores 0 to 3 from your answer: blind spot, exposed, in progress, ready. Layers are weighted: ownership and inventory 20, data in transit 20, applications 15, identity and trust 15, data at rest 10, platforms 10, suppliers 10. The score is the weighted share of the maximum, from 0 to 100. Priority combines your sector with how long your data must stay secret.</p>
+    <p>The plan includes a step when the layer it belongs to is below ready. Nothing is sent anywhere: answers are kept in this browser only. The score is a guide for a first conversation, not an audit, and it is not comparable with other indexes.</p>
+    <h3 id="g-upkeep">How current this page is</h3>
+    <p id="sv-upkeep"></p>
+  </div>
+</section>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.forEach(c => { if (c != null) e.append(c); }); return e; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =====================================================================
+   DATA: every fact on the page lives in this block.
+   To update the page, edit the entries below and set "updated" to the date
+   of the edit. The page shows that date and warns readers once it is older
+   than "staleAfterDays". Dates use the form YYYY-MM-DD.
+   ===================================================================== */
+const DATA = {
+  updated: "2026-12-09",
+  staleAfterDays: 60,
+
+  latest: {
+    title: "A week in December 2026 that moved the schedule",
+    events: [
+      { date: "2026-10-27", title: "NIST fixes the retirement dates", text: "Its final transition report deprecates RSA and elliptic-curve algorithms after 2030 and disallows them after 2035." },
+      { date: "2026-11-30", title: "An AI model finds new lattice maths", text: "Anthropic publishes four papers of results from an internal model. A review group of cryptographers finds they fall far short of threatening the NIST standards." },
+      { date: "2026-12-02", title: "The NSA says accelerate now", text: "It tells owners, operators and vendors of US national-security systems to speed up immediately, citing discoveries disclosed by AI developers. US agencies jointly say the threat is not immediate or widespread. Nine technology companies back the guidance, and the UK's NCSC tells organizations to adopt post-quantum TLS now." },
+      { date: "2026-12-03", title: "Browsers and networks pull dates forward", text: "Chrome sets 15 March 2027 as the day it stops trusting certificate authorities that use ECDSA P-256 keys. Cloudflare moves its full migration from 2029 to 2027." },
+      { date: "2026-12-05", title: "Two AI labs confirm weaknesses", text: "Anthropic and OpenAI say their unreleased models independently found weaknesses in some of the cryptography that protects the internet. They name no algorithm, say NIST's post-quantum standards are unaffected, and set the first half of 2027 for their own migrations." }
+    ],
+    ledger: [
+      { title: "Known", items: ["The weaknesses sit in the mathematics of some algorithms in use today.", "NIST's post-quantum standards are not affected, according to the labs.", "US agencies see no immediate, widespread threat."] },
+      { title: "Not known", items: ["Which algorithms are affected.", "How practical an attack is, or who else can find one.", "When a quantum computer large enough to break RSA will exist."] },
+      { title: "Unchanged", items: ["The remedy. Quantum and AI risks are both answered by the same move to the NIST standards.", "The first steps: an owner, an inventory, and protection for data in transit."] }
+    ]
+  },
+
+  risk: {
+    /* x is the publication date as a decimal year, v the physical qubits. pos places the label: "ar" above right, "bl" below left. */
+    estimates: [
+      { x: 2012.5, v: 1e9, label: "1 billion (2012)", when: "2012", q: "1,000,000,000", note: "Early surface-code estimate, as cited by Google.", pos: "ar" },
+      { x: 2019.4, v: 2e7, label: "20 million (2019)", when: "May 2019", q: "20,000,000", note: "Gidney and Ekerå. Runtime 8 hours.", pos: "ar" },
+      { x: 2025.39, v: 1e6, label: "under 1 million (2025)", when: "May 2025", q: "Under 1,000,000", note: "Gidney, Google Quantum AI. Under a week.", pos: "bl" },
+      { x: 2026.12, v: 1e5, label: "under 100,000 (Feb 2026)", when: "Feb 2026", q: "Under 100,000", note: "Pinnacle Architecture, using qLDPC codes.", pos: "bl" },
+      { x: 2026.83, v: 22593, label: "22,593 (Oct 2026)", when: "Oct 2026", q: "22,593", note: "Alice & Bob, cat qubits. Runtime 3.14 days.", pos: "bl" }
+    ],
+    built: { low: 100, high: 6100, label: "Built so far: about 100 to 6,100 physical qubits", short: "Built so far: 100 to 6,100", q: "About 100 to 6,100", note: "Google Willow has 105. The largest neutral-atom array has 6,100 and has not yet computed." },
+    notes: [
+      { title: "The second clock: AI that does cryptanalysis", paras: [
+        "In July 2026 the team behind HAWK, a candidate signature scheme, withdrew it after an AI model found a mathematical flaw. In December 2026 two labs reported weaknesses in cryptography already deployed across the internet.",
+        "Both labs restricted the findings and added safeguards so their models do not help build attacks. Their reason for hurrying: other labs can make the same discoveries." ] },
+      { title: "What experts expect", paras: [
+        "In the Global Risk Institute's 2025 survey, experts put the chance of a quantum computer that can break today's public keys at 28 to 49 percent within ten years and 51 to 70 percent within fifteen. IBM says it expects fault-tolerant quantum computing by the end of this decade." ] }
+    ]
+  },
+
+  market: {
+    title: "How markets reacted in December 2026",
+    lede: "Investors did not wait for details. Within a day of the NSA advisory, money left assets that depend on today's signatures and moved to companies that sell the fix. Prices have moved since. This section records the reaction as it happened.",
+    tiles: [
+      { v: "$200B", t: "wiped off crypto markets in one day, 3 December 2026" },
+      { v: "$16B", t: "losses realized by Bitcoin holders from 3 to 5 December 2026, a record at the time" },
+      { v: "<$42K", t: "Bitcoin's low on 5 December 2026, a level last seen in January 2024" }
+    ],
+    movesTitle: "One-day moves after the advisory of 2 December 2026",
+    moves: [
+      { n: "Zcash", w: "24 h to 4 Dec", v: 25, label: "+25%", tip: "about +25%", src: "Zcash, 24 hours to 4 December 2026. Reported by Proactive." },
+      { n: "IonQ", w: "3 Dec close", v: 20.3, label: "+20.3%", tip: "+20.3%", src: "IonQ, close on 3 December 2026. Reported by TokenPost." },
+      { n: "Rigetti Computing", w: "3 Dec close", v: 16.1, label: "+16.1%", tip: "+16.1%", src: "Rigetti Computing, close on 3 December 2026. Reported by TokenPost." },
+      { n: "Algorand", w: "24 h to 4 Dec", v: 14, label: "+14%", tip: "+14%", src: "Algorand, 24 hours to 4 December 2026. Reported by Proactive." },
+      { n: "D-Wave Quantum", w: "3 Dec close", v: 13.4, label: "+13.4%", tip: "+13.4%", src: "D-Wave Quantum, close on 3 December 2026. Reported by TokenPost." },
+      { n: "Bitcoin", w: "3 Dec intraday low", v: -14, label: "−14%", tip: "nearly −14%", src: "Bitcoin, intraday low of $51,085 on 3 December 2026. Reuters figure, reported by Factrail." }
+    ],
+    movesNote: "Tokens marketed as quantum-resistant and quantum-computing shares rose while Bitcoin fell. US spot Bitcoin funds lost $715.6 million on 3 December 2026.",
+    reading: [
+      { b: "Guidance moved the market.", t: "No break was shown. Prices reacted to missing information: no algorithm named, no date given. Your customers and auditors are in the same position, and they will ask you for dates." },
+      { b: "Keys that are hard to rotate were punished.", t: "In an enterprise those are certificates, signing keys and device firmware." },
+      { b: "Demand for the fix arrived all at once.", t: "Skilled people, hardware security modules and certificate authorities will be stretched through 2027. That favours whoever starts first." }
+    ],
+    gapTitle: "The edge has moved. The back end has not.",
+    gapLede: "Browsers and content networks switched on post-quantum key exchange for you. Servers, certificates and enterprise programmes are far behind.",
+    /* v is a share out of 100 and draws the bar; label is the figure shown. */
+    readiness: [
+      { n: "Browser connections to Cloudflare using post-quantum key exchange", src: "Cloudflare, December 2026", v: 73, label: "73%" },
+      { n: "Top one million websites that support it", src: "F5 Labs, 2026. It drops to 22% without sites hosted on Cloudflare", v: 54, label: "54%" },
+      { n: "Origin servers that support it", src: "Red Sift, August 2026", v: 11, label: "11%" },
+      { n: "Sampled websites using a hybrid post-quantum certificate", src: "Measurement study, June 2026", v: 0, label: "0%" },
+      { n: "Average enterprise readiness score, out of 100", src: "IBM Institute for Business Value index, 2025", v: 25, label: "25" }
+    ]
+  },
+
+  /* who must be one of the region ids. Lanes in the perspective view exist for us, uk, eu and web. */
+  regions: [
+    { id: "us", name: "United States" }, { id: "uk", name: "United Kingdom" }, { id: "eu", name: "European Union" },
+    { id: "uae", name: "UAE" }, { id: "web", name: "Web and industry" }
+  ],
+  /* d is the date used for countdowns. text shows before the date, after (optional) once it has passed. */
+  dates: [
+    { d: "2026-12-31", when: "31 Dec 2026", who: "eu", tag: "European Union", title: "EU member states begin the transition", text: "The EU's coordinated roadmap asks every member state to have started by this date." },
+    { d: "2027-01-01", when: "1 Jan 2027", who: "us", tag: "United States", title: "CNSA 2.0 required in new national-security purchases", text: "New acquisitions for US National Security Systems must comply.", after: "New acquisitions for US National Security Systems have had to comply since this date." },
+    { d: "2027-03-15", when: "15 Mar 2027", who: "web", tag: "Web", title: "Chrome stops trusting P-256 certificate authorities", text: "Sites whose certificates chain to an ECDSA P-256 CA key get a full-page warning.", after: "Chrome's announced date for full-page warnings on sites whose certificates chain to an ECDSA P-256 CA key." },
+    { d: "2027-06-30", when: "First half of 2027", who: "web", tag: "Industry", title: "Anthropic and OpenAI finish their own migrations", text: "Both moved the target from several years out.", after: "The target both labs set in December 2026." },
+    { d: "2027-12-31", when: "During 2027", who: "web", tag: "Industry", title: "Cloudflare fully post-quantum, IBM's first wave", text: "Cloudflare moved from 2029. IBM adds post-quantum key exchange to TLS, IPsec and SSH across its portfolio.", after: "The targets Cloudflare and IBM set in December 2026." },
+    { d: "2028-12-31", when: "By 2028", who: "uk", tag: "United Kingdom", title: "Discovery done and a first plan written", text: "First milestone in the NCSC migration timeline." },
+    { d: "2029-12-31", when: "During 2029", who: "web", tag: "Industry", title: "Google and IBM targets", text: "Google aims to complete its migration. IBM targets resilience against the most relevant quantum risks." },
+    { d: "2030-12-31", when: "31 Dec 2030", who: "us", tag: "United States", title: "Federal key establishment on post-quantum", text: "High-value assets and high-impact systems, under Executive Order 14412. NIST deprecates RSA and elliptic curves after this date." },
+    { d: "2030-12-31", when: "31 Dec 2030", who: "eu", tag: "European Union", title: "High-risk use cases migrated", text: "Target in the EU roadmap." },
+    { d: "2031-01-01", when: "1 Jan 2031", who: "uk", tag: "United Kingdom", title: "Highest-priority migration complete", text: "The NCSC repeated this date on 2 December 2026." },
+    { d: "2031-12-31", when: "31 Dec 2031", who: "us", tag: "United States", title: "Federal signatures on post-quantum", text: "Digital signatures for the same systems, under Executive Order 14412." },
+    { d: "2035-12-31", when: "2035", who: "us", tag: "United States", title: "RSA and elliptic curves disallowed", text: "End of the NIST schedule. The UK targets full migration, and the EU as many systems as feasible, in the same year." }
+  ],
+  undated: [
+    { who: "uae", tag: "UAE", title: "UAE: in force now", text: "The National Encryption Policy, approved in November 2025, requires government entities to hold approved plans for moving to post-quantum cryptography. Dubai's DESC has issued a post-quantum guideline, and Abu Dhabi announced a government readiness programme on 1 December 2026. The sources give no single completion date." }
+  ],
+
+  /* layers ties an item to the stack: transit, apps, identity, rest, platform, vendors, gov. */
+  ibm: {
+    asOf: "December 2026",
+    builtIn: [
+      { group: "IBM Research", items: [
+        { name: "ML-KEM, ML-DSA, FN-DSA", text: "Co-developed by IBM researchers. ML-KEM and ML-DSA are NIST standards FIPS 203 and 204. FN-DSA is in draft as FIPS 206.", layers: ["transit", "identity"] },
+        { name: "Four of eight signature candidates", text: "FAEST, MAYO, SQIsign and UOV are in NIST's third round for additional signatures.", layers: ["identity"] },
+        { name: "CBOM standard", text: "The cryptography bill of materials format, part of the CycloneDX standard.", layers: ["gov", "vendors"] } ] },
+      { group: "IBM Software", items: [
+        { name: "Red Hat Enterprise Linux", text: "RHEL 10 implements ML-KEM, ML-DSA and SLH-DSA to the NIST standards.", layers: ["platform", "transit"] },
+        { name: "Red Hat OpenShift", text: "Version 4.22 negotiates hybrid X25519MLKEM768 key exchange by default over TLS 1.3.", layers: ["transit"] },
+        { name: "HashiCorp Vault", text: "Version 2.2 issues ML-DSA certificates and can move a signing key from ECDSA to ML-DSA.", layers: ["identity"] },
+        { name: "IBM SDK Java 8", text: "ML-KEM and ML-DSA through the IBMJCEPlus provider, from SR8 FP50.", layers: ["apps"] } ] },
+      { group: "IBM Infrastructure", items: [
+        { name: "IBM z17", text: "ML-KEM and ML-DSA in the Crypto Express 8S hardware security module.", layers: ["platform", "identity"] },
+        { name: "IBM LinuxONE 5", text: "Post-quantum protection in hardware and firmware, with the same Crypto Express 8S module.", layers: ["platform"] },
+        { name: "IBM Power11", text: "Post-quantum secure boot, and hybrid ML-KEM key exchange when live partitions move.", layers: ["platform", "transit"] },
+        { name: "IBM Storage", text: "FlashCore Module technology and the LTO-10 tape drive encrypt at rest with AES-256.", layers: ["rest"] } ] }
+    ],
+    offerings: [
+      { group: "IBM Quantum Safe software", items: [
+        { name: "Quantum Safe Cryptography Manager", text: "Finds cryptographic objects across IT operations, then plans and tracks the migration.", layers: ["gov", "identity", "rest"] },
+        { name: "Quantum Safe Explorer", text: "Scans source code for cryptography and writes the CBOM.", layers: ["apps", "gov", "vendors"] },
+        { name: "Quantum Safe Proxy", text: "Puts hybrid post-quantum key exchange in front of applications, with no code change.", layers: ["transit"] } ] },
+      { group: "IBM Consulting", items: [
+        { name: "Advisory services", text: "Stakeholder briefing, posture analysis and a roadmap.", layers: ["gov"] },
+        { name: "Transform and transition services", text: "Crypto-agile patterns designed, tested and rolled out at scale.", layers: ["apps", "transit", "identity"] },
+        { name: "Operate and govern services", text: "Cryptographic posture run as an ongoing service.", layers: ["gov", "vendors"] },
+        { name: "Quantum Safe Academy", text: "Two free courses with IBM digital credentials.", layers: ["gov"] } ] }
+    ],
+    scheduleNote: "Published by IBM's CISO on 1 December 2026. Useful as a benchmark for any supplier.",
+    waves: [
+      { when: "2027", title: "Data in transit", text: "Post-quantum key exchange in TLS, IPsec and SSH, then messaging, databases and transaction processing." },
+      { when: "Through 2028", title: "Data at rest", text: "Strong symmetric encryption and key protection for storage, databases, applications and backups." },
+      { when: "2028 to 2029", title: "Trust and identity", text: "Authentication, PKI and digital signatures, then operating systems, middleware and virtualization." }
+    ],
+    clientZero: "IBM tested its tools on itself first: Quantum Safe Explorer scanned 47 million lines of code in 5,815 repositories and flagged more than 3,900 issues.",
+    starts: [
+      { b: "Take the two free Quantum Safe Academy courses.", t: "An orientation and a foundation course, each with a credential.", link: ["IBM Quantum Safe services", "https://www.ibm.com/services/quantum-safe"] },
+      { b: "Start the 90-day free trial of IBM Quantum Safe software.", t: "IBM offers it from its Quantum Safe page.", link: ["IBM Quantum Safe", "https://www.ibm.com/quantum/quantum-safe"] },
+      { b: "Ask IBM Consulting about the Prioritization Offer.", t: "Strategy, discovery and a jumpstart for the migration." }
+    ]
+  },
+
+  standards: [
+    { name: "FIPS 203, ML-KEM", text: "Key establishment. Replaces RSA and elliptic-curve key exchange." },
+    { name: "FIPS 204, ML-DSA", text: "Digital signatures for certificates, code and documents." },
+    { name: "FIPS 205, SLH-DSA", text: "Hash-based signatures, a backup built on different mathematics." },
+    { name: "X25519MLKEM768", text: "The hybrid TLS 1.3 key exchange that pairs a classical curve with ML-KEM." },
+    { name: "CycloneDX CBOM", text: "The inventory format for cryptography, readable by any tool." }
+  ],
+
+  /* Each source is a list of parts: plain text, or [link text, URL]. */
+  sources: [
+    { id: "g-now", title: "Latest developments", items: [
+      [["NSA press release, 2 December 2026", "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"], ", with the advisory Immediate Actions to Push Toward Post-Quantum."],
+      [["Joint statement by ONCD, NSA and CISA, 2 December 2026", "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"], ", as summarized by ", ["Bitsight", "https://www.bitsight.com/blog/what-the-nsa-post-quantum-pqc-advisory-means-for-security-teams"], " and ", ["Help Net Security", "https://www.helpnetsecurity.com/2026/12/07/openai-anthropic-ai-models-cryptography-flaws/"], "."],
+      [["Joint statement on post-quantum cryptography by nine technology companies, 2 December 2026", "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"], "."],
+      [["Joint statement by Anthropic and OpenAI on cryptographic weaknesses, 5 December 2026", "https://www.anthropic.com/news/joint-statement-cryptography"], "."],
+      [["UK NCSC statement, 2 December 2026", "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography"], "."],
+      [["Chrome Security Team on P-256 certificate authorities, 3 December 2026", "https://blog.google/security/keeping-https-connections-safe-in-chrome/"], "."],
+      [["Cloudflare on its 2027 target, 3 December 2026", "https://blog.cloudflare.com/project-quantum-leap/"], "."],
+      [["NIST IR 8547, Transition to Post-Quantum Cryptography Standards, final, 27 October 2026", "https://csrc.nist.gov/pubs/ir/8547/final"], "."],
+      [["Live Science on the lattice papers of 30 November 2026", "https://www.livescience.com/technology/artificial-intelligence/no-anthropic-didnt-break-encryption-heres-why-cryptographers-are-still-worried"], "."]
+    ] },
+    { id: "g-risk", title: "Risk", items: [
+      [["Google, Tracking the cost of quantum factoring", "https://blog.google/security/tracking-cost-of-quantum-factori/"], ": the 2012, 2019 and 2025 estimates."],
+      [["Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits, May 2025", "https://arxiv.org/abs/2505.15917"], "."],
+      [["Physics World on the February and March 2026 estimates", "https://physicsworld.com/a/new-findings-shorten-the-road-to-cryptographically-relevant-quantum-computers/"], ", including the 105-qubit and 6,100-qubit machines."],
+      [["The Quantum Insider on the Alice & Bob estimate, 29 October 2026", "https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/"], "."],
+      [["NIST on the third round of additional signatures", "https://www.nist.gov/news-events/news/2026/05/nine-candidates-advance-third-round-additional-digital-signatures-pqc"], ", with the note on HAWK's withdrawal."],
+      [["Global Risk Institute, Quantum Threat Timeline Report 2025", "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/"], "."],
+      [["IBM announcement of 27 October 2026", "https://www.ibm.com/new/announcements/what-s-new-ibm-quantum-safe-enables-confident-post-quantum-cryptography-migration"], ", for IBM's expectation on fault-tolerant quantum computing."]
+    ] },
+    { id: "g-market", title: "Markets and readiness", items: [
+      [["Proactive, via Yahoo Finance, 4 December 2026", "https://finance.yahoo.com/markets/crypto/articles/bitcoin-falls-50-000-quantum-123600191.html"], ": Bitcoin near $50,000, fund outflows, Zcash and Algorand."],
+      [["Factrail, 4 December 2026", "https://factrail.ai/articles/bitcoin-two-year-low-quantum-exposure-public-keys-december-2026"], ", citing Reuters: the $51,085 low and the $200 billion one-day loss."],
+      [["Investing.com, 5 December 2026", "https://www.investing.com/news/cryptocurrency-news/bitcoin-languishes-below-45k-as-security-fears-shake-institutional-confidence-5068655"], ": Bitcoin below $42,000."],
+      [["Crypto Briefing, 8 December 2026", "https://cryptobriefing.com/bitcoin-holders-16-billion-loss-quantum/"], ": $16 billion in realized losses."],
+      [["TokenPost, 4 December 2026", "https://www.tokenpost.com/news/regulation/68754"], ": IonQ, Rigetti and D-Wave closes."],
+      [["F5 Labs, 2026 State of Post-Quantum Cryptography on the web", "https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web"], "."],
+      [["Red Sift, Post-quantum key establishment, ten years later, August 2026", "https://redsift.com/blog/post-quantum-key-establishment-ten-years-later"], "."],
+      [["Measurement Study of Post-Quantum Readiness of Internet: 2026", "https://arxiv.org/html/2606.16473v1"], "."],
+      [["IBM on its Quantum-Safe Readiness Index", "https://www.ibm.com/think/insights/leading-charge-quantum-safe-cybersecurity"], ": an average of 25 in 2025."]
+    ] },
+    { id: "g-dates", title: "Dates", items: [
+      [["Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks, 22 June 2026", "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"], "."],
+      [["NIST IR 8547, final", "https://csrc.nist.gov/pubs/ir/8547/final"], ": deprecation after 2030 and disallowance after 2035."],
+      [["UK NCSC, Timelines for migration to post-quantum cryptography", "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"], "."],
+      [["EU Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography, June 2025", "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography"], ", and a ", ["catalogue of dated milestones", "https://postquantum.com/pqc-migration-timelines/pqc-deadlines-2026-2030/"], "."],
+      [["UAE National Encryption Policy", "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/cyber-activities/National-Encryption-Policy"], ", and ", ["its approval as reported by WAM", "https://www.wam.ae/en/article/15w563h-uae-announces-approval-national-encryption-policy"], ". Abu Dhabi's programme: ", ["The National, 3 December 2026", "https://thenationalnews.com/future/technology/2026/12/03/quantum-encryption-qday-uae-abu-dhabi-lattice"], "."],
+      [["G7 Cyber Expert Group roadmap for the financial sector, January 2026", "https://www.gov.uk/government/publications/advancing-a-coordinated-roadmap-for-the-transition-to-post-quantum-cryptography-in-the-financial-sector"], "."],
+      [["Google on its 2029 migration timeline, 25 March 2026", "https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/"], ". CNSA 2.0 and Chrome dates as in the first group."]
+    ] },
+    { id: "g-ibm", title: "IBM", items: [
+      [["IBM Advances Post-Quantum Protections for Clients, 1 December 2026", "https://newsroom.ibm.com/blog-ibm-advances-post-quantum-protections-for-clients"], ": the three waves, the 2029 target, platforms and storage."],
+      [["IBM Quantum Safe announcement, 27 October 2026", "https://www.ibm.com/new/announcements/what-s-new-ibm-quantum-safe-enables-confident-post-quantum-cryptography-migration"], ", and the ", ["IBM Quantum Safe overview", "https://www.ibm.com/quantum/quantum-safe"], ": the three software products and the trial."],
+      [["IBM Quantum Safe Transformation Services", "https://www.ibm.com/services/quantum-safe"], ": phases and the Academy. Consulting service names follow IBM's portfolio slide, The era of post-quantum cryptography is here."],
+      [["IBM Research on its signature candidates", "https://research.ibm.com/blog/quantum-safe-nist-signatures"], ", and ", ["IBM on CBOM and CycloneDX", "https://www.ibm.com/quantum/blog/crypto-agility"], "."],
+      [["IBM as client zero for Quantum Safe Explorer", "https://www.ibm.com/new/product-blog/empowering-cios-to-accelerate-crypto-agility-with-ibm-quantum-safe-explorer"], ", with figures as reported by ", ["Quantum Computing Report", "https://quantumcomputingreport.com/ibm-details-three-wave-post-quantum-cryptography-migration-roadmap-targeting-2029-enterprise-resilience/"], "."],
+      [["Quantum-safe security for IBM Z", "https://www.ibm.com/z/quantum-safe"], ", ", ["LinuxONE post-quantum cryptography", "https://www.ibm.com/docs/en/linuxonibm/lxsw/lxsw_quantum.html"], ", ", ["Power11 live partition mobility", "https://community.ibm.com/community/user/blogs/daniel-frink/2025/09/09/powervm-post-quantum-security-for-lpm"], "."],
+      [["Red Hat on OpenShift 4.22", "https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift"], ", ", ["RHEL 10 post-quantum interoperability", "https://access.redhat.com/articles/7119430"], ", ", ["HashiCorp on Vault 2.2", "https://www.hashicorp.com/en/blog/modernize-pki-improve-crypto-agility-and-prepare-for-post-quantum-readiness"], ", ", ["IBM Java APAR IJ55116", "https://www.ibm.com/support/pages/node/7237774"], "."]
+    ] }
+  ]
+};
+/* ============================ END OF DATA ============================ */
+
+/* ---------- model: layers, questions and the steps the plan is built from ---------- */
+const LAYERS = [
+  { id: "transit", name: "Data in transit", m: "Data in transit", w: 20 },
+  { id: "apps", name: "Applications and code", m: "Apps and code", w: 15 },
+  { id: "identity", name: "Identity and trust", m: "Identity and trust", w: 15 },
+  { id: "rest", name: "Data at rest", m: "Data at rest", w: 10 },
+  { id: "platform", name: "Platforms and hardware", m: "Platforms", w: 10 },
+  { id: "vendors", name: "Suppliers and cloud", m: "Suppliers", w: 10 },
+  { id: "gov", name: "Ownership and inventory", m: "Ownership", w: 20 }
+];
+const LBY = Object.fromEntries(LAYERS.map(l => [l.id, l]));
+const ST = [
+  { label: "Blind spot", c: "#dc3c3d" },
+  { label: "Exposed", c: "#f18a59" },
+  { label: "In progress", c: "#fbb315" },
+  { label: "Ready", c: "#0aac23" }
+];
+const UNK = { label: "Not answered", c: "#85829a" };
+const QUESTIONS = [
+  { id: "sector", title: "Which describes your organization best?", help: "This decides which dates bind you.", opts: [
+    { v: "fed", t: "US federal agency, contractor or national-security supplier" },
+    { v: "reg", t: "Regulated or critical infrastructure: finance, health, energy, telecom, government" },
+    { v: "ent", t: "Another mid-size or large enterprise" },
+    { v: "smb", t: "Small business, mostly on cloud and SaaS" } ] },
+  { id: "shelf", title: "How long must your most sensitive data stay secret?", help: "Think of health records, designs, contracts and customer identities.", opts: [
+    { v: "s", t: "Less than 2 years" }, { v: "m", t: "2 to 5 years" }, { v: "l", t: "5 to 10 years" }, { v: "xl", t: "More than 10 years" } ] },
+  { id: "gov", layer: true, title: "Ownership and inventory", help: "Who owns the migration, and do you know where cryptography is used?", opts: [
+    "Nobody owns this yet, and we have no list of where we use cryptography.",
+    "Someone owns it. The inventory is partial and kept by hand.",
+    "Tools keep the inventory for most systems, and a migration plan is in draft.",
+    "We maintain a cryptography bill of materials and a funded plan with dates." ] },
+  { id: "transit", layer: true, title: "Data in transit", help: "TLS, VPN, SSH and API traffic. This is what can be copied today and opened later.", opts: [
+    "We don't know which TLS versions or key exchanges we run.",
+    "Mostly TLS 1.2 or a mix. No post-quantum key exchange anywhere.",
+    "TLS 1.3 is standard. Hybrid post-quantum key exchange runs at the edge or through our CDN.",
+    "Hybrid post-quantum key exchange is the default for external and internal traffic, VPN and SSH." ] },
+  { id: "apps", layer: true, title: "Applications and code", help: "Cryptography called from software you build or maintain.", opts: [
+    "We have never scanned our code for cryptography.",
+    "We know some hot spots. Algorithms such as RSA or ECDSA are hardcoded.",
+    "We scan repositories in CI and track findings. Some applications use a crypto abstraction.",
+    "Most applications can switch algorithm by configuration, without a code change." ] },
+  { id: "identity", layer: true, title: "Identity and trust", help: "Certificates, PKI, and the keys that sign code and firmware.", opts: [
+    "We have no complete list of our certificates, CAs and signing keys.",
+    "We have the list. Everything is RSA or ECDSA, often P-256.",
+    "Certificate lifecycle is automated, and we have tested ML-DSA or hybrid certificates.",
+    "Private PKI and code signing run post-quantum in production. Public certificates have a plan." ] },
+  { id: "rest", layer: true, title: "Data at rest", help: "Databases, storage, backups, archives and the keys that protect them.", opts: [
+    "We are not sure what is encrypted, how, or where the keys live.",
+    "Data is encrypted with mixed strengths. Keys are protected with RSA or ECC.",
+    "Sensitive stores use AES-256 with central key management. Key protection is still classical.",
+    "AES-256 where it matters, and long-lived keys are scheduled for post-quantum protection." ] },
+  { id: "platform", layer: true, title: "Platforms and hardware", help: "Servers, operating systems, hardware security modules, firmware and network gear.", opts: [
+    "We have not checked whether our platforms can run post-quantum algorithms.",
+    "Some platforms are too old for post-quantum algorithms and have no replacement date.",
+    "Current operating systems support them. HSMs and firmware signing do not yet.",
+    "Platforms, HSMs and secure boot support the NIST algorithms, and purchases require it." ] },
+  { id: "vendors", layer: true, title: "Suppliers and cloud", help: "Cloud providers, SaaS and products you buy. Your migration ends when theirs does.", opts: [
+    "We have not asked suppliers about their post-quantum plans.",
+    "We have asked a few. Nothing is in contracts.",
+    "We track critical suppliers' post-quantum roadmaps and dates.",
+    "Post-quantum dates are in contracts, and suppliers deliver CBOMs." ] }
+];
+const NQ = QUESTIONS.length;
+const BAND = ["Early", "Exposed", "Moving", "Strong"];
+const BANDTXT = [
+  "Most layers are blind spots. Start with ownership and an inventory.",
+  "Some foundations exist, but the migration has not really started.",
+  "Real progress. A few layers still hold you back.",
+  "Most layers are ready. Keep them governed and swappable."
+];
+const PRI = ["Standard", "High", "Urgent"];
+const BIND = {
+  fed: ["1 Jan 2027: CNSA 2.0 in new national-security purchases", "31 Dec 2030: post-quantum key establishment", "31 Dec 2031: post-quantum signatures"],
+  reg: ["15 Mar 2027: Chrome stops trusting P-256 certificate authorities", "End of 2030 (EU) and 1 Jan 2031 (UK): highest-risk systems", "2035: full migration under NIST, UK and EU schedules"],
+  ent: ["15 Mar 2027: Chrome stops trusting P-256 certificate authorities", "2027 to 2029: large providers finish their own migrations", "After 2030: NIST deprecates RSA and elliptic curves"],
+  smb: ["15 Mar 2027: Chrome stops trusting P-256 certificate authorities", "2027 to 2029: your cloud and SaaS providers migrate", "After 2030: NIST deprecates RSA and elliptic curves"]
+};
+const KEEP = {
+  gov: "You keep a living CBOM and a funded plan. Keep the dates under review.",
+  transit: "Hybrid key exchange is your default. Keep measuring coverage.",
+  apps: "Your applications can change algorithm by configuration. Keep the build checks on.",
+  identity: "Private PKI and signing have a post-quantum path. Track your public certificate authority.",
+  rest: "Sensitive data is on AES-256 with keys scheduled for post-quantum protection.",
+  platform: "Platforms and purchases already require the NIST algorithms.",
+  vendors: "Post-quantum dates and CBOMs are in your contracts."
+};
+const ACTIONS = [
+  { id: "owner", h: 0, layer: "gov", max: 1,
+    todo: "Name one accountable owner and a working group from security, infrastructure, applications and procurement.",
+    done: "A named executive has signed off scope and budget for discovery.",
+    why: "US agencies had 30 days to appoint a migration lead under Executive Order 14412. Every national guide starts here.",
+    ibm: ["IBM Consulting advisory services", "Quantum Safe Academy"],
+    how: "IBM Consulting runs the kickoff: stakeholder briefing, posture analysis and a first roadmap. The Quantum Safe Academy has two free courses with credentials to give the group a shared baseline." },
+  { id: "rebase", h: 0, layer: "gov", min: 2, max: 3,
+    todo: "Re-check your plan against the December 2026 guidance. Targets set for 2029 or 2035 may now be late for your most exposed systems.",
+    done: "The owner has confirmed or moved every wave date.",
+    why: "Cloudflare moved from 2029 to 2027. Anthropic and OpenAI moved to the first half of 2027.",
+    ibm: ["IBM Quantum Safe Cryptography Manager"],
+    how: "Cryptography Manager tracks migration progress and posture against the plan." },
+  { id: "tls", h: 0, layer: "transit", max: 1,
+    todo: "Move every TLS endpoint you control to TLS 1.3, then switch on hybrid post-quantum key exchange (X25519MLKEM768), internet-facing endpoints first.",
+    done: "Your main external endpoints negotiate TLS 1.3 with X25519MLKEM768 from a current browser.",
+    why: "The NSA calls TLS 1.3 one of the quickest ways to cut exposure, and Chrome and the NCSC both recommend hybrid key exchange now.",
+    ibm: ["IBM Quantum Safe Proxy", "Red Hat Enterprise Linux", "Red Hat OpenShift"],
+    how: "Quantum Safe Proxy sits in front of applications you cannot change yet and speaks hybrid key exchange for them. RHEL 10 and OpenShift 4.22 negotiate X25519MLKEM768 automatically over TLS 1.3." },
+  { id: "p256", h: 0, layer: "identity", max: 2, deadline: "2027-03-15", date: "Deadline 15 March 2027", dateAfter: "Chrome's date was 15 March 2027",
+    late: { todo: "Confirm that no public certificate chains to a certificate-authority key that uses ECDSA P-256, and replace any that does today.", why: "Chrome set 15 March 2027 as the day it would start showing a full-page warning for those sites." },
+    todo: "Check every public certificate chain for certificate-authority keys that use ECDSA P-256, and order replacements.",
+    done: "No production certificate chains to a P-256 CA key.",
+    why: "Chrome has announced a full-page warning for those sites from 15 March 2027.",
+    ibm: ["IBM Quantum Safe Cryptography Manager", "HashiCorp Vault"],
+    how: "Cryptography Manager inventories certificates and other cryptographic objects across IT operations. Vault 2.2 automates issuing and renewing public certificates over ACME." },
+  { id: "ask", h: 0, layer: "vendors", max: 1,
+    todo: "Ask your ten most critical suppliers and cloud providers one question: what is your post-quantum date for the service we use?",
+    done: "Each critical supplier has answered with a date or is logged as a risk.",
+    why: "The UK NCSC's advice of 2 December 2026 is to find out what your cloud provider plans.",
+    ibm: ["IBM post-quantum roadmap"],
+    how: "IBM has published its own dates: data in transit in 2027, data at rest through 2028, trust and identity in 2028 to 2029. Use them as a benchmark for other answers." },
+  { id: "clause27", h: 0, sector: ["fed"], deadline: "2027-01-01", date: "Deadline 1 January 2027", dateAfter: "In force since 1 January 2027",
+    late: { todo: "Check that every national-security purchase signed since 1 January 2027 carries CNSA 2.0 requirements, and fix any that does not.", why: "New acquisitions for US National Security Systems have had to be CNSA 2.0 compliant since 1 January 2027." },
+    todo: "Add CNSA 2.0 requirements to every national-security purchase signed from 1 January 2027.",
+    done: "Procurement templates carry the clause and buyers know it applies.",
+    why: "New acquisitions for US National Security Systems must be CNSA 2.0 compliant from that date.",
+    ibm: ["IBM z17", "IBM LinuxONE 5", "IBM Power11"],
+    how: "These systems ship with NIST post-quantum algorithms in their hardware security modules and secure boot." },
+  { id: "cbom", h: 1, layer: "gov", max: 2, also: { layer: "apps", max: 1 },
+    todo: "Build the inventory with tools instead of interviews. Scan source code, scan what runs in production, and merge both into a cryptography bill of materials (CBOM).",
+    done: "A CBOM covers your most important applications and what they depend on.",
+    why: "You cannot schedule what you cannot see. The first action in the NSA advisory is to map every cryptographic dependency.",
+    ibm: ["IBM Quantum Safe Explorer", "IBM Quantum Safe Cryptography Manager"],
+    how: "Explorer scans source code and writes CBOMs. Cryptography Manager discovers cryptographic objects across servers, endpoints and cloud. IBM ran Explorer on its own code: 47 million lines, 5,815 repositories, more than 3,900 issues. A 90-day free trial is available." },
+  { id: "rank", h: 1, always: true,
+    todo: "Rank systems by how long their data must stay secret, then by how exposed the traffic is. Size comes last.",
+    done: "A top-20 list of data flows exists, each with a secrecy lifetime and an owner.",
+    why: "Traffic copied today can be opened later, so long-lived secrets are already at risk.",
+    ibm: ["IBM Quantum Safe Cryptography Manager", "IBM Quantum Safe Prioritization Offer"],
+    how: "Cryptography Manager adds business and operations context to each finding. The Prioritization Offer from IBM Consulting covers strategy, discovery and a jumpstart." },
+  { id: "platforms", h: 1, layer: "platform", max: 1,
+    todo: "List every platform that cannot run post-quantum algorithms and give each one an upgrade or replacement date.",
+    done: "Each platform is marked supports PQC, upgrade by, or replace by.",
+    why: "The NSA warns that firmware signing and hardware roots of trust can be impossible to change after purchase.",
+    ibm: ["IBM z17", "IBM LinuxONE 5", "IBM Power11", "Red Hat Enterprise Linux"],
+    how: "z17 and LinuxONE 5 expose ML-KEM and ML-DSA through the Crypto Express 8S module. Power11 adds post-quantum secure boot. RHEL 10 brings the NIST algorithms to other platforms." },
+  { id: "roadmap", h: 1, layer: "gov", max: 2,
+    todo: "Write the roadmap as waves with dates: data in transit first, then data at rest, then trust and identity.",
+    done: "The roadmap is approved and funded, with a date for each wave.",
+    why: "Deadlines cluster between 2027 and 2031. Waves let you hit the early ones without waiting for the hard ones.",
+    ibm: ["IBM Consulting advisory services"],
+    how: "IBM Consulting builds the roadmap and crypto-agility strategy with you. IBM's own migration follows the same three waves." },
+  { id: "hybridall", h: 2, layer: "transit", max: 2,
+    todo: "Make hybrid key exchange the default beyond the edge: origins, service-to-service traffic, VPN and SSH.",
+    done: "Classical-only key exchange is a short list of named exceptions.",
+    why: "About one origin server in nine had post-quantum key exchange in August 2026, while most browser traffic already did.",
+    ibm: ["IBM Quantum Safe Proxy", "Red Hat OpenShift", "z/OS AT-TLS"],
+    how: "Quantum Safe Proxy bridges legacy and post-quantum clients and servers. OpenShift 4.22 uses hybrid key exchange by default. On z/OS, AT-TLS changes network security policy without touching application code." },
+  { id: "agility", h: 2, layer: "apps", max: 2,
+    todo: "Take hardcoded algorithms out of your code. Route cryptography through a library or service you can reconfigure, and fail builds that add new RSA-only or ECC-only code.",
+    done: "Your pipeline blocks new quantum-vulnerable code, and your main applications can change algorithm by configuration.",
+    why: "Candidate algorithms can still fall. HAWK was withdrawn in July 2026 after an AI model found a flaw.",
+    ibm: ["IBM Quantum Safe Explorer", "IBM SDK Java 8", "IBM Consulting transform and transition services"],
+    how: "Explorer runs in CI/CD and flags crypto-agility anti-patterns. IBM SDK Java 8 (SR8 FP50 and later) provides ML-KEM and ML-DSA through the IBMJCEPlus provider. IBM Consulting implements tested remediation patterns at scale." },
+  { id: "contracts", h: 2, layer: "vendors", max: 2,
+    todo: "Write post-quantum dates and CBOM delivery into new contracts and renewals.",
+    done: "The clause is standard in procurement, and critical suppliers have accepted it.",
+    why: "Your migration finishes when your slowest supplier does.",
+    ibm: ["CBOM standard", "IBM Consulting"],
+    how: "The CBOM format, contributed by IBM Research, is part of the CycloneDX standard, so any supplier can produce one. IBM Consulting adds quantum-safe requirements to procurement." },
+  { id: "rest", h: 3, layer: "rest", max: 2,
+    todo: "Move sensitive stores, backups and archives to AES-256, and re-protect long-lived keys with post-quantum algorithms, oldest secrets first.",
+    done: "No sensitive archive depends on RSA or elliptic-curve key protection.",
+    why: "Symmetric encryption such as AES-256 holds up. The weak point is the public-key step that protects the keys.",
+    ibm: ["IBM Storage FlashCore Module", "IBM LTO-10 tape", "IBM Crypto Express 8S", "IBM 4770"],
+    how: "IBM Storage with FlashCore Module technology and the LTO-10 tape drive encrypt at rest with AES-256. Crypto Express 8S and IBM 4770 hardware security modules give key management hardware access to the NIST algorithms." },
+  { id: "pki", h: 3, layer: "identity", max: 2, date: "US federal deadline 31 December 2031",
+    todo: "Give private PKI, code signing and firmware signing a post-quantum path, and plan public certificates around your certificate authority's timeline.",
+    done: "Your internal CA issues ML-DSA or hybrid certificates in production, and releases are signed with a post-quantum algorithm.",
+    why: "US federal systems must use post-quantum signatures by 31 December 2031, and the NSA puts firmware signing near the top of its list.",
+    ibm: ["HashiCorp Vault", "IBM Crypto Express 8S", "IBM Power11"],
+    how: "Vault 2.2 issues ML-DSA X.509 certificates from its PKI engine and can move a signing key from ECDSA to ML-DSA as a new key version. Crypto Express 8S supports ML-DSA in hardware. Power11 has post-quantum secure boot." },
+  { id: "refresh", h: 3, layer: "platform", max: 2, date: "NIST deprecation after 2030",
+    todo: "Use the normal refresh cycle. Nothing new joins the estate unless it runs the NIST post-quantum algorithms and can take algorithm updates later.",
+    done: "The purchasing standard is enforced and exceptions are logged.",
+    why: "NIST deprecates RSA and elliptic-curve algorithms after 2030 and disallows them after 2035.",
+    ibm: ["IBM z17", "IBM LinuxONE 5", "IBM Power11", "Red Hat Enterprise Linux"],
+    how: "Current IBM Z, LinuxONE and Power generations and RHEL 10 already carry the NIST algorithms, so a routine refresh closes this gap." },
+  { id: "govern", h: 4, always: true,
+    todo: "Run cryptography as a standing control: rescan on every release, report progress against the dates each quarter, and watch NIST, NSA, CISA and your national agency for changes.",
+    done: "A posture report exists and leadership sees it on a schedule.",
+    why: "US guidance moved three times in 2026: an executive order in June, NIST's final schedule in October, the NSA advisory in December.",
+    ibm: ["IBM Quantum Safe Cryptography Manager", "IBM Consulting operate and govern services"],
+    how: "Cryptography Manager tracks posture and migration progress over time. IBM Consulting can run it as an operated service." },
+  { id: "hybrid", h: 4, always: true,
+    todo: "Stay hybrid and swappable. Pair post-quantum with classical algorithms during the transition and keep the ability to replace either.",
+    done: "Algorithm choices live in policy or configuration, with a tested procedure to change them.",
+    why: "Hybrid protects you if either family weakens: the classical one from quantum or AI advances, the new one from flaws not yet found.",
+    ibm: ["IBM Research"],
+    how: "IBM researchers co-developed ML-KEM, ML-DSA and FN-DSA, and four of the eight remaining candidates in NIST's additional-signature round: FAEST, MAYO, SQIsign and UOV." }
+];
+const EXAMPLE = { sector: "ent", shelf: "l", gov: 1, transit: 1, apps: 1, identity: 1, rest: 1, platform: 1, vendors: 1 };
+
+function score(a) { let s = 0; for (const L of LAYERS) s += L.w * ((a[L.id] == null ? 0 : a[L.id]) / 3); return Math.round(s); }
+function band(s) { return s < 25 ? 0 : s < 50 ? 1 : s < 75 ? 2 : 3; }
+function answered(a) { return QUESTIONS.filter(q => a[q.id] != null).length; }
+function complete(a) { return answered(a) === NQ; }
+function priority(a) { const sv = { fed: 3, reg: 2, ent: 1, smb: 0 }[a.sector]; const dv = { s: 0, m: 1, l: 2, xl: 3 }[a.shelf]; const t = (sv == null ? 1 : sv) + (dv == null ? 1 : dv); return t >= 4 ? 2 : t >= 2 ? 1 : 0; }
+function priorityWhy(a) {
+  const p = [];
+  if (a.shelf === "xl") p.push("your data must stay secret for more than ten years, so traffic copied today is already at risk");
+  else if (a.shelf === "l") p.push("your data must stay secret into the 2030s, past the dates when today's algorithms are retired");
+  else if (a.shelf === "m") p.push("your data stays sensitive for a few years");
+  else p.push("your data loses value quickly");
+  if (a.sector === "fed") p.push("US federal and national-security dates bind you directly");
+  else if (a.sector === "reg") p.push("your regulator is likely to adopt the national roadmap dates");
+  else if (a.sector === "ent") p.push("customers, browsers and suppliers will set your dates before a regulator does");
+  else p.push("your providers will do most of the work, so their dates are your dates");
+  return cap(p.join(", and ")) + ".";
+}
+function horizons(now) {
+  const y = now.getFullYear();
+  return [
+    { t: "Next 30 days", sub: "by " + fmtDate(addDays(now, 30)), note: "See the problem and close the cheapest gap." },
+    { t: "Days 31 to 90", sub: "by " + fmtDate(addDays(now, 90)), note: "Know your estate and commit to dates." },
+    { t: y <= 2027 ? "By the end of 2027" : "As soon as you can", sub: y <= 2027 ? "wave one" : "wave one, planned for 2027", note: "Protect data in transit." },
+    { t: y < 2028 ? "2028 to 2030" : y <= 2030 ? "By the end of 2030" : "As soon as you can", sub: "waves two and three", note: "Data at rest, then trust and identity." },
+    { t: "Always", sub: "standing practice", note: "Keep it governed." }
+  ];
+}
+function buildPlan(a, isExample) {
+  const lv = id => (a[id] == null ? 0 : a[id]), now = new Date();
+  /* A step with a deadline switches to its "late" wording once that day has passed. */
+  const resolve = x => (x.deadline && now > new Date(x.deadline + "T23:59:59")) ? Object.assign({}, x, x.late || {}, { date: x.dateAfter || x.date }) : x;
+  const acts = ACTIONS.filter(x => {
+    if (x.sector) return x.sector.includes(a.sector);
+    if (x.always) return true;
+    if (lv(x.layer) >= (x.min || 0) && lv(x.layer) <= x.max) return true;
+    if (x.also && lv(x.also.layer) <= x.also.max) return true;
+    return false;
+  }).map(resolve);
+  const keep = LAYERS.filter(L => lv(L.id) === 3).map(L => ({ layer: L.name, t: KEEP[L.id] }));
+  const sc = score(a);
+  return { score: sc, band: band(sc), pri: priority(a), acts, keep, isExample: !!isExample };
+}
+function planText(plan, a, md) {
+  const now = new Date(), L = [], H2 = md ? "## " : "";
+  L.push((md ? "# " : "") + "Post-quantum migration plan");
+  L.push("Generated " + fmtDate(now) + " with the Post-Quantum Readiness Check" + (plan.isExample ? " (example profile, not your answers)" : ""));
+  L.push("");
+  L.push("Readiness: " + plan.score + " / 100 (" + BAND[plan.band] + ")");
+  L.push("Priority: " + PRI[plan.pri] + ". " + priorityWhy(a));
+  L.push(""); L.push(H2 + "Dates that bind you");
+  BIND[a.sector].forEach(d => L.push("- " + d));
+  L.push(""); L.push(H2 + "Layers");
+  LAYERS.forEach(x => L.push("- " + x.name + ": " + ST[a[x.id] == null ? 0 : a[x.id]].label));
+  horizons(now).forEach((H, i) => {
+    const acts = plan.acts.filter(x => x.h === i); if (!acts.length) return;
+    L.push(""); L.push(H2 + H.t + " (" + H.sub + ")");
+    acts.forEach(x => {
+      L.push((md ? "- [ ] " : "[ ] ") + x.todo + (x.date ? " (" + x.date + ")" : ""));
+      L.push((md ? "  - " : "    ") + "Done when: " + x.done);
+      L.push((md ? "  - " : "    ") + "Why now: " + x.why);
+      L.push((md ? "  - " : "    ") + "With IBM: " + x.ibm.join(", ") + ". " + x.how);
+    });
+  });
+  if (plan.keep.length) { L.push(""); L.push(H2 + "Already in place"); plan.keep.forEach(k => L.push("- " + k.layer + ": " + k.t)); }
+  L.push(""); L.push("---");
+  L.push("Self-assessment, not an audit. Unofficial briefing, not an IBM publication. Facts as of " + fmtDate(UPDATED) + ".");
+  return L.join("\n");
+}
+function planHTML(plan, a) {
+  const now = new Date();
+  const css = "body{font:16px/1.5 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;color:#16151c;max-width:780px;margin:32px auto;padding:0 20px}h1{font-size:30px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 4px;border-top:2px solid #16151c;padding-top:10px}.m{color:#5b5967;font-size:13px}.a{border-top:1px solid #d6d4de;padding:12px 0;break-inside:avoid}.a b{display:block}.a p{margin:4px 0;font-size:14px;color:#44424e}.a p.i{color:#0043ce}ul{padding-left:18px}li{margin:3px 0}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #16151c;margin-right:8px;vertical-align:-2px}@media print{body{margin:0}}";
+  let b = "<h1>Post-quantum migration plan</h1><p class=\"m\">Generated " + esc(fmtDate(now)) + " with the Post-Quantum Readiness Check" + (plan.isExample ? " (example profile, not your answers)" : "") + "</p>";
+  b += "<p><strong>Readiness:</strong> " + plan.score + " / 100 (" + BAND[plan.band] + ")<br><strong>Priority:</strong> " + PRI[plan.pri] + ". " + esc(priorityWhy(a)) + "</p>";
+  b += "<h2>Dates that bind you</h2><ul>" + BIND[a.sector].map(d => "<li>" + esc(d) + "</li>").join("") + "</ul>";
+  b += "<h2>Layers</h2><ul>" + LAYERS.map(x => "<li>" + esc(x.name) + ": " + ST[a[x.id] == null ? 0 : a[x.id]].label + "</li>").join("") + "</ul>";
+  horizons(now).forEach((H, i) => {
+    const acts = plan.acts.filter(x => x.h === i); if (!acts.length) return;
+    b += "<h2>" + esc(H.t) + " <span class=\"m\">" + esc(H.sub) + "</span></h2>";
+    acts.forEach(x => { b += "<div class=\"a\"><b><span class=\"box\"></span>" + esc(x.todo) + (x.date ? " <span class=\"m\">" + esc(x.date) + "</span>" : "") + "</b><p>Done when: " + esc(x.done) + "</p><p>Why now: " + esc(x.why) + "</p><p class=\"i\">With IBM: " + esc(x.ibm.join(", ")) + ". " + esc(x.how) + "</p></div>"; });
+  });
+  if (plan.keep.length) b += "<h2>Already in place</h2><ul>" + plan.keep.map(k => "<li>" + esc(k.layer) + ": " + esc(k.t) + "</li>").join("") + "</ul>";
+  b += "<p class=\"m\" style=\"margin-top:28px\">Self-assessment, not an audit. Unofficial briefing, not an IBM publication. Facts as of " + esc(fmtDate(UPDATED)) + ".</p>";
+  return "<!DOCTYPE html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Post-quantum migration plan</title><style>" + css + "</style><body>" + b + "</body></html>";
+}
+
+/* ---------- state ---------- */
+const KEY = "pq-readiness-check-v1";
+let state = { a: {}, step: 0, done: {} };
+function load(saved) {
+  try { const ls = JSON.parse(localStorage.getItem(KEY) || "null"); if (ls && typeof ls === "object" && ls.a) state = { a: ls.a || {}, step: ls.step | 0, done: ls.done || {} }; } catch (e) { /* storage may be unavailable */ }
+  if (saved && saved.a) state = { a: saved.a || {}, step: saved.step | 0, done: saved.done || {} };
+  state.step = clamp(state.step, 0, NQ - 1);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+function glyph(level, size, outline) {
+  const c = level == null ? UNK.c : ST[level].c, o = outline ? " stroke=\"#16151c\" stroke-width=\"1\"" : "";
+  const s = level == null ? "<circle cx=\"8\" cy=\"8\" r=\"5\" fill=\"none\" stroke=\"" + (outline ? "#5b5967" : c) + "\" stroke-width=\"2\"/>"
+    : level === 0 ? "<path d=\"M3.5 3.5l9 9M12.5 3.5l-9 9\" stroke=\"" + c + "\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"/>"
+    : level === 1 ? "<path d=\"M8 2.2l6.2 11.3H1.8z\" fill=\"" + c + "\"" + o + "/>"
+    : level === 2 ? "<path d=\"M8 1.6l6.4 6.4L8 14.4 1.6 8z\" fill=\"" + c + "\"" + o + "/>"
+    : "<circle cx=\"8\" cy=\"8\" r=\"6\" fill=\"" + c + "\"" + o + "/>";
+  return "<svg viewBox=\"0 0 16 16\" width=\"" + (size || 16) + "\" height=\"" + (size || 16) + "\" aria-hidden=\"true\">" + s + "</svg>";
+}
+
+/* ---------- tooltip ---------- */
+const tip = $("#tip");
+function tipShow(el, x, y) {
+  tip.textContent = "";
+  const b = document.createElement("b"); b.textContent = el.dataset.tipV || "";
+  const s = document.createElement("span"); s.textContent = el.dataset.tipL || "";
+  tip.append(b, s); tip.classList.add("on");
+  const r = tip.getBoundingClientRect();
+  tip.style.left = clamp(x - r.width / 2, 8, window.innerWidth - r.width - 8) + "px";
+  let ty = y - r.height - 14; if (ty < 8) ty = y + 18;
+  tip.style.top = ty + "px";
+}
+function bindTips(root) {
+  $$("[data-tip-v]", root || document).forEach(el => {
+    if (el._tip) return; el._tip = 1;
+    el.addEventListener("pointerenter", e => tipShow(el, e.clientX, e.clientY));
+    el.addEventListener("pointermove", e => tipShow(el, e.clientX, e.clientY));
+    el.addEventListener("pointerleave", () => tip.classList.remove("on"));
+    el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); tipShow(el, r.left + r.width / 2, r.top); });
+    el.addEventListener("blur", () => tip.classList.remove("on"));
+  });
+}
+window.addEventListener("scroll", () => tip.classList.remove("on"), { passive: true });
+
+/* ---------- hero lattice ---------- */
+function initLattice() {
+  const cv = $("#lattice"); if (!cv || !cv.getContext) return;
+  const hero = cv.parentElement, ctx = cv.getContext("2d");
+  const b1 = [1, 0, 0.18], b2 = [0.32, 0.94, 0], b3 = [0.22, 0.28, 0.98], N = 4, R = 4.4;
+  const P = [], idx = new Map();
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
+    const p = [i * b1[0] + j * b2[0] + k * b3[0], i * b1[1] + j * b2[1] + k * b3[1], i * b1[2] + j * b2[2] + k * b3[2]];
+    if (Math.hypot(p[0], p[1], p[2]) <= R) { idx.set(i + "," + j + "," + k, P.length); P.push(p); }
+  }
+  const E = [];
+  idx.forEach((a, key) => { const q = key.split(",").map(Number); const b = idx.get((q[0] + 1) + "," + q[1] + "," + q[2]); if (b != null) E.push([a, b]); const c = idx.get(q[0] + "," + (q[1] + 1) + "," + q[2]); if (c != null) E.push([a, c]); });
+  const S = new Float32Array(P.length * 4);
+  let W = 0, H = 0, on = false, raf = 0;
+  function size() {
+    const r = hero.getBoundingClientRect(); W = r.width; H = r.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); frame(performance.now());
+  }
+  function frame(t) {
+    const wide = W >= 820;
+    const cx = W * (wide ? 0.73 : 0.7), cy = wide ? H * 0.5 : Math.min(H * 0.34, 250);
+    const sc = wide ? Math.min(W * 0.072, H * 0.105, 90) : Math.min(W * 0.115, 54);
+    const yaw = 0.55 + (reduce ? 0 : t * 0.00006) + window.scrollY * 0.0012, pitch = 0.42, f = 11;
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const sweep = reduce ? 99 : ((t * 0.00013) % 1) * 15 - 7.5;
+    ctx.clearRect(0, 0, W, H);
+    for (let n = 0; n < P.length; n++) {
+      const p = P[n], x = p[0] * cyw - p[2] * syw, z = p[0] * syw + p[2] * cyw;
+      const y = p[1] * cp - z * sp, z2 = p[1] * sp + z * cp, k = f / (f - z2);
+      S[n * 4] = cx + sc * x * k; S[n * 4 + 1] = cy - sc * y * k; S[n * 4 + 2] = (z2 + R) / (2 * R);
+      const dx = x - sweep; S[n * 4 + 3] = Math.exp(-dx * dx / 0.7);
+    }
+    const buckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    for (let e = 0; e < E.length; e++) {
+      const a = E[e][0], b = E[e][1], d = (S[a * 4 + 2] + S[b * 4 + 2]) / 2;
+      const bi = Math.min(3, Math.floor((d * d + 0.5 * Math.max(S[a * 4 + 3], S[b * 4 + 3]) * d) * 4));
+      buckets[bi].moveTo(S[a * 4], S[a * 4 + 1]); buckets[bi].lineTo(S[b * 4], S[b * 4 + 1]);
+    }
+    ctx.lineWidth = 1;
+    [0.035, 0.08, 0.15, 0.26].forEach((al, i) => { ctx.strokeStyle = "rgba(241,239,246," + al + ")"; ctx.stroke(buckets[i]); });
+    for (let n = 0; n < P.length; n++) {
+      const d = S[n * 4 + 2], g = S[n * 4 + 3];
+      ctx.fillStyle = "rgba(241,239,246," + Math.min(1, 0.08 + d * d * 0.8 + g * 0.55).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(S[n * 4], S[n * 4 + 1], 0.7 + d * 2.1 + g * 1.3, 0, 6.2832); ctx.fill();
+    }
+  }
+  function loop(t) { frame(t); raf = on ? requestAnimationFrame(loop) : 0; }
+  function setOn(v) { if (reduce) { frame(0); return; } if (v && !on) { on = true; raf = requestAnimationFrame(loop); } else if (!v) { on = false; } }
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => setOn(es[0].isIntersecting && !document.hidden)).observe(hero); else setOn(true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setOn(false); else { const r = hero.getBoundingClientRect(); setOn(r.bottom > 0 && r.top < window.innerHeight); } });
+  if ("ResizeObserver" in window) new ResizeObserver(size).observe(hero); else window.addEventListener("resize", size);
+  if (reduce) window.addEventListener("scroll", () => frame(0), { passive: true });
+  size();
+}
+
+/* ---------- chart: qubit estimates ---------- */
+function drawQubits() {
+  const box = $("#qchart"), svg = $("#qsvg"); if (!box) return;
+  const P = DATA.risk.estimates, B = DATA.risk.built;
+  const W = Math.max(280, box.clientWidth), H = W < 520 ? 320 : 360;
+  const m = { l: 44, r: 14, t: 26, b: 30 };
+  const x0 = Math.floor(Math.min.apply(null, P.map(p => p.x))) - 1, x1 = Math.max.apply(null, P.map(p => p.x)) + 0.8, y0 = 1.7, y1 = 9.5;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (Math.log10(v) - y0) / (y1 - y0)) * (H - m.t - m.b);
+  svg.textContent = ""; svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.setAttribute("aria-label", "Estimates of the physical qubits needed to break RSA-2048 fell from " + P[0].label + " to " + P[P.length - 1].label + ". " + B.label + ".");
+  [[2, "100"], [4, "10K"], [6, "1M"], [8, "100M"]].forEach(g => {
+    const y = Y(Math.pow(10, g[0]));
+    svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "#33313e", "stroke-width": 1 }));
+    const tx = svgEl("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "ax" }); tx.textContent = g[1]; svg.append(tx);
+  });
+  svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "#4b485a", "stroke-width": 1 }));
+  for (let yr = Math.ceil(x0 / 4) * 4; yr <= x1; yr += 4) { const tx = svgEl("text", { x: X(yr), y: H - m.b + 18, "text-anchor": "middle", class: "ax" }); tx.textContent = yr; svg.append(tx); }
+  const bt = Y(B.high), bb = Y(B.low);
+  svg.append(svgEl("rect", { x: m.l, y: bt, width: W - m.l - m.r, height: bb - bt, fill: "rgba(241,239,246,.09)" }));
+  const bl = svgEl("text", { x: m.l + 8, y: (bt + bb) / 2 + 4, class: "ax" }); bl.textContent = W < 420 ? B.short : B.label; svg.append(bl);
+  svg.append(svgEl("path", { d: P.map((p, i) => (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "), fill: "none", stroke: "#b1aec0", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  P.forEach((p, i) => {
+    const cx = X(p.x), cy = Y(p.v), last = i === P.length - 1;
+    svg.append(svgEl("circle", { cx, cy, r: last ? 6.5 : 5, fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2 }));
+    const tx = svgEl("text", p.pos === "ar" ? { x: cx + 9, y: cy - 10, "text-anchor": "start", class: "pl" } : { x: cx - 9, y: cy + 17, "text-anchor": "end", class: "pl" });
+    tx.textContent = p.label; svg.append(tx);
+  });
+  P.forEach(p => {
+    const hit = svgEl("circle", { cx: X(p.x), cy: Y(p.v), r: 14, class: "hit", tabindex: "0", role: "img", "aria-label": p.label + ". " + p.note });
+    hit.dataset.tipV = p.label; hit.dataset.tipL = p.note; svg.append(hit);
+  });
+  bindTips(svg);
+}
+
+/* ---------- Mosca ---------- */
+function initMosca() {
+  const ix = $("#mx"), iy = $("#my"), iz = $("#mz"); if (!ix) return;
+  const yr = new Date().getFullYear();
+  function upd() {
+    const X = +ix.value, Y = +iy.value, Z = +iz.value;
+    $("#mxo").textContent = X + (X === 1 ? " year" : " years");
+    $("#myo").textContent = Y + (Y === 1 ? " year" : " years");
+    $("#mzo").textContent = Z + " (" + (yr + Z) + ")";
+    const T = Math.max(X + Y, Z) + 1, pct = v => (v / T * 100).toFixed(2) + "%";
+    $("#mb-mig").style.width = pct(Y);
+    $("#mb-sec").style.left = pct(Y); $("#mb-sec").style.width = pct(X);
+    const es = Math.max(Z, Y), ew = Math.max(0, Y + X - es);
+    const ex = $("#mb-exp"); ex.style.left = pct(es); ex.style.width = pct(ew); ex.hidden = ew <= 0;
+    const ln = $("#mb-line"); ln.style.left = pct(Z);
+    const lab = $("#mb-lab"); lab.textContent = "lock fails " + (yr + Z); lab.className = Z / T < 0.2 ? "r" : Z / T > 0.8 ? "l" : "";
+    const over = X + Y - Z, v = $("#mverdict");
+    if (over > 0) { v.className = "mverdict bad"; v.textContent = "Data sent on the last unprotected day must stay secret until " + (yr + X + Y) + ". If today's algorithms fail in " + (yr + Z) + ", it is readable for " + over + (over === 1 ? " year" : " years") + " while it still has to be secret. Shorten the migration, or move the longest-lived data first."; }
+    else { v.className = "mverdict ok"; v.textContent = "On these numbers you finish in time, with " + (-over) + (over === -1 ? " year" : " years") + " to spare. Test the assumption you are least sure of."; }
+    $("#mfig").setAttribute("aria-label", "Migration takes " + Y + " years. Data then stays secret " + X + " more years, until " + (yr + X + Y) + ". The lock fails in " + (yr + Z) + ".");
+  }
+  [ix, iy, iz].forEach(i => i.addEventListener("input", upd)); upd();
+}
+
+/* ---------- dates ---------- */
+function initDates() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const list = $("#dates-list"), chips = $("#date-chips"), und = $("#undated"), moreBtn = $("#dates-more");
+  const span = n => n < 120 ? n + (n === 1 ? " day" : " days") : n < 730 ? Math.round(n / 30.44) + " months" : (n / 365.25).toFixed(1) + " years";
+  let up = 0;
+  DATA.dates.forEach(x => {
+    const days = Math.round((new Date(x.d + "T00:00:00") - today) / 864e5), past = days < 0;
+    const li = h("li", { "data-d": x.d, "data-who": x.who },
+      h("span", { class: "when" }, x.when),
+      h("span", { class: "what" }, h("b", {}, x.title), h("span", { class: "tag" }, x.tag), h("span", {}, past && x.after ? x.after : x.text)),
+      h("span", { class: "left" }, past ? "passed " + span(-days) + " ago" : days === 0 ? "today" : "in " + span(days)));
+    if (past) li.classList.add("past", "more");
+    else { if (up < 3) li.classList.add("next"); if (up >= 5) li.classList.add("more"); up++; }
+    list.append(li);
+  });
+  [{ id: "all", name: "All" }].concat(DATA.regions).forEach((r, i) => chips.append(h("button", { class: "chip", type: "button", "data-f": r.id, "aria-pressed": String(i === 0) }, r.name)));
+  DATA.undated.forEach(u => und.append(h("div", { class: "card undated", "data-who": u.who }, h("b", {}, u.title), h("span", { class: "tag" }, u.tag), h("p", {}, u.text))));
+  const showAll = () => { list.classList.remove("short"); moreBtn.hidden = true; };
+  if ($$("li.more", list).length) { list.classList.add("short"); moreBtn.hidden = false; moreBtn.textContent = "Show all " + DATA.dates.length + " dates"; moreBtn.addEventListener("click", showAll); }
+  $$(".chip", chips).forEach(c => c.addEventListener("click", () => {
+    const f = c.dataset.f; if (f !== "all") showAll();
+    $$(".chip", chips).forEach(o => o.setAttribute("aria-pressed", String(o === c)));
+    $$("li", list).forEach(li => { li.hidden = !(f === "all" || li.dataset.who === f); });
+    $$(".undated", und).forEach(d => { d.hidden = !(f === "all" || d.dataset.who === f); });
+    rwFilter = f; drawRunway();
+  }));
+  drawRunway();
+}
+
+/* ---------- dates in perspective ---------- */
+let rwFilter = "all";
+function drawRunway() {
+  const box = $("#runway"), svg = $("#rw-svg"); if (!box || !svg) return;
+  const W = Math.max(260, svg.clientWidth || box.clientWidth - 18), wide = W >= 640;
+  const H = wide ? 340 : 280, yh = 30, G = H - yh - 40, cx = W / 2, half = Math.min(W * 0.35, 320), far = 10.4;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const tOf = d => (d - today) / (365.25 * 864e5);
+  const dep = t => 1 + 0.42 * Math.max(0, t), Y = t => yh + G / dep(t), S = t => 1 / dep(t);
+  svg.textContent = ""; svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("height", H);
+  const line = (x1, y1, x2, y2, c) => svg.append(svgEl("line", { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: c, "stroke-width": 1 }));
+  const text = (x, y, str, anchor, size, op) => { const t = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "text-anchor": anchor, class: "ax" }); t.style.fontSize = size + "px"; if (op != null) t.setAttribute("opacity", op); t.textContent = str; svg.append(t); };
+  line(cx - half * 1.25, yh, cx + half * 1.25, yh, "#33313e");
+  [-1, -0.5, 0, 0.5, 1].forEach(f => line(cx + f * half, yh + G, cx, yh, Math.abs(f) === 1 ? "#4b485a" : "#33313e"));
+  for (let y = today.getFullYear() + 1; y <= 2036; y++) {
+    const t = tOf(new Date(y, 0, 1)); if (t < 0 || t > far) continue;
+    const yy = Y(t), hw = half * S(t); line(cx - hw, yy, cx + hw, yy, "#33313e");
+  }
+  [2027, 2028, 2029, 2030, 2031, 2035].forEach(y => { const t = tOf(new Date(y, 6, 1)); if (t > 0) text(cx - half * S(t) - 8, Y(t) + 4, String(y), "end", (10 + 3 * S(t)).toFixed(1)); });
+  text(cx + half + 8, yh + G + 4, "today", "start", 12);
+  const lanes = { us: [-0.75, "US"], uk: [-0.25, "UK"], eu: [0.25, "EU"], web: [0.75, "Industry"] };
+  Object.keys(lanes).forEach(k => text(cx + lanes[k][0] * half, yh + G + 24, lanes[k][1], "middle", 12, rwFilter === "all" || rwFilter === k ? 1 : 0.35));
+  const hits = [];
+  $$("#dates-list li").forEach(li => {
+    const t = tOf(new Date(li.dataset.d + "T00:00:00")), ln = lanes[li.dataset.who]; if (!ln || t < 0) return;
+    const x = cx + ln[0] * half * S(t), y = Y(t), r = clamp(9 * S(t) + 1.5, 3.5, 9), on = rwFilter === "all" || rwFilter === li.dataset.who;
+    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2, opacity: on ? 1 : 0.2 }));
+    const hit = svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: Math.max(13, r + 6).toFixed(1), class: "hit", tabindex: "0", role: "img" });
+    const title = $(".what b", li).textContent, when = $(".when", li).textContent, left = $(".left", li).textContent;
+    hit.setAttribute("aria-label", when + ": " + title + ", " + left);
+    hit.dataset.tipV = when; hit.dataset.tipL = title + ". " + cap(left) + ".";
+    hits.push(hit);
+  });
+  hits.forEach(c => svg.append(c)); bindTips(svg);
+}
+
+/* ---------- the 3D stack ---------- */
+let stack = null;
+function initStack() {
+  const fig = $("#stack"), svg = $("#stack-svg"), labels = $("#stack-labels");
+  const order = LAYERS.map(l => l.id), n = order.length;
+  const pitch = 0.5, sinP = Math.sin(pitch);
+  const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]], NRM = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const circ = (cx, cy, r, m) => Array.from({ length: m + 1 }, (_, i) => [cx + r * Math.cos(i / m * 6.2832), cy + r * Math.sin(i / m * 6.2832)]);
+  const ICON = {
+    transit: [[[-1, -.45], [1, -.45]], [[.5, -.9], [1, -.45], [.5, 0]], [[1, .45], [-1, .45]], [[-.5, 0], [-1, .45], [-.5, .9]]],
+    apps: [[[-.35, -.8], [-1, 0], [-.35, .8]], [[.35, -.8], [1, 0], [.35, .8]]],
+    identity: [circ(-.5, 0, .45, 12), [[-.05, 0], [1, 0]], [[.55, 0], [.55, .45]], [[.9, 0], [.9, .35]]],
+    rest: [[[-.9, -.9], [.9, -.9], [.9, -.4], [-.9, -.4], [-.9, -.9]], [[-.9, -.25], [.9, -.25], [.9, .25], [-.9, .25], [-.9, -.25]], [[-.9, .4], [.9, .4], [.9, .9], [-.9, .9], [-.9, .4]]],
+    platform: [[[-.55, -.55], [.55, -.55], [.55, .55], [-.55, .55], [-.55, -.55]], [[-.25, -.55], [-.25, -1]], [[.25, -.55], [.25, -1]], [[-.25, .55], [-.25, 1]], [[.25, .55], [.25, 1]], [[-.55, -.25], [-1, -.25]], [[-.55, .25], [-1, .25]], [[.55, -.25], [1, -.25]], [[.55, .25], [1, .25]]],
+    vendors: [circ(-.7, -.55, .28, 8), circ(.7, -.55, .28, 8), circ(0, .7, .28, 8), [[-.42, -.55], [.42, -.55]], [[-.56, -.3], [-.14, .46]], [[.56, -.3], [.14, .46]]],
+    gov: [[[-.95, -.9], [-.55, -.9], [-.55, -.5], [-.95, -.5], [-.95, -.9]], [[-.3, -.7], [.95, -.7]], [[-.95, -.2], [-.55, -.2], [-.55, .2], [-.95, .2], [-.95, -.2]], [[-.3, 0], [.95, 0]], [[-.95, .5], [-.55, .5], [-.55, .9], [-.95, .9], [-.95, .5]], [[-.3, .7], [.95, .7]]]
+  };
+  let W = 0, H = 0, s = 60, gap = 50, cx = 0, y0 = 0, th = 12, labelX = 0, mobile = false;
+  let yaw = Math.PI / 4, yawBase = Math.PI / 4, swayT0 = performance.now(), drag = null;
+  let ex = 1, exT0 = 0, exploded = false, spinT0 = 0, spinFrom = 0;
+  let sel = null, vis = false, raf = 0;
+  const lift = {}, parts = {};
+  const leaders = svgEl("g"); svg.append(leaders);
+  order.slice().reverse().forEach(id => {
+    const g = svgEl("g", { class: "slab", "data-id": id });
+    const fa = svgEl("polygon"), fb = svgEl("polygon"), top = svgEl("polygon");
+    const ic = svgEl("path", { fill: "none", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    g.append(fa, fb, top, ic); svg.append(g);
+    const ld = svgEl("line", { stroke: "#4b485a", "stroke-width": "1" }); leaders.append(ld);
+    parts[id] = { g, fa, fb, top, ic, ld }; lift[id] = 0;
+  });
+  order.forEach(id => {
+    const lb = h("button", { type: "button", class: "slab-label", id: "lab-" + id });
+    lb.addEventListener("click", () => select(id, true));
+    labels.append(lb); parts[id].lb = lb;
+  });
+  const shade = (hex, f) => { const v = parseInt(hex.slice(1), 16); return "rgb(" + Math.round(((v >> 16) & 255) * f) + "," + Math.round(((v >> 8) & 255) * f) + "," + Math.round((v & 255) * f) + ")"; };
+  function colors(lv) {
+    if (lv == null) return { top: "rgba(241,239,246,.07)", a: "rgba(241,239,246,.12)", b: "rgba(241,239,246,.04)", stroke: "rgba(241,239,246,.5)", ink: "rgba(241,239,246,.75)" };
+    const c = ST[lv].c; return { top: c, a: shade(c, .64), b: shade(c, .44), stroke: "#121117", ink: lv === 0 ? "#ffffff" : "#0b0b0b" };
+  }
+  function layout() {
+    W = fig.clientWidth; if (!W) return;
+    mobile = W < 520; leaders.style.display = mobile ? "none" : "";
+    s = mobile ? clamp(W * 0.14, 38, 50) : clamp(W * 0.145, 56, 76);
+    gap = mobile ? 40 : Math.round(s * 0.86); th = mobile ? 9 : 13;
+    const halfW = s * Math.SQRT2, halfH = halfW * sinP;
+    cx = halfW + (mobile ? 4 : 16); labelX = cx + halfW + (mobile ? 10 : 26); y0 = 14 + halfH;
+    H = Math.round(y0 + (n - 1) * gap + halfH + th + 14);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    fig.style.height = H + "px";
+    order.forEach((id, i) => { const lb = parts[id].lb; lb.style.left = labelX + "px"; lb.style.top = Math.round(y0 + i * gap - 20) + "px"; lb.style.width = Math.max(100, W - labelX) + "px"; });
+    updateLabels(); render();
+  }
+  function render() {
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw), f1 = v => v.toFixed(1);
+    order.forEach((id, i) => {
+      const P = parts[id], lv = state.a[id], col = colors(lv);
+      const cyi = y0 + i * gap * ex + (n - 1) * gap * (1 - ex) / 2 - lift[id];
+      const proj = (x, z) => { const xr = x * cyaw - z * syaw, zr = x * syaw + z * cyaw; return [cx + s * xr, cyi + s * zr * sinP]; };
+      const pts = C.map(c => proj(c[0], c[1]));
+      P.top.setAttribute("points", pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" "));
+      P.top.setAttribute("fill", col.top); P.top.setAttribute("stroke", sel === id ? "#f1eff6" : col.stroke); P.top.style.strokeWidth = sel === id ? "2.5px" : "";
+      const faces = [];
+      for (let k = 0; k < 4; k++) { const nzr = NRM[k][0] * syaw + NRM[k][1] * cyaw; if (nzr > 0.002) faces.push({ k, right: NRM[k][0] * cyaw - NRM[k][1] * syaw > 0 }); }
+      [P.fa, P.fb].forEach((f, j) => {
+        const vf = faces[j]; if (!vf) { f.setAttribute("points", ""); return; }
+        const a = pts[vf.k], b = pts[(vf.k + 1) % 4];
+        f.setAttribute("points", f1(a[0]) + "," + f1(a[1]) + " " + f1(b[0]) + "," + f1(b[1]) + " " + f1(b[0]) + "," + f1(b[1] + th) + " " + f1(a[0]) + "," + f1(a[1] + th));
+        f.setAttribute("fill", vf.right ? col.a : col.b); f.setAttribute("stroke", col.stroke);
+      });
+      const d = 0.47, ox = d * syaw, oz = d * cyaw, r = 0.25;
+      P.ic.setAttribute("d", ICON[id].map(line => line.map((q, j) => { const p = proj(ox + q[0] * r, oz + q[1] * r); return (j ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); }).join("")).join(""));
+      P.ic.setAttribute("stroke", col.ink);
+      let rm = pts[0]; pts.forEach(p => { if (p[0] > rm[0]) rm = p; });
+      P.ld.setAttribute("x1", f1(rm[0] + 3)); P.ld.setAttribute("y1", f1(rm[1] + th / 2));
+      P.ld.setAttribute("x2", f1(labelX - 3)); P.ld.setAttribute("y2", f1(y0 + i * gap));
+      P.ld.setAttribute("opacity", ex > 0.98 ? "1" : "0");
+    });
+  }
+  function loop(t) {
+    if (exT0) { const k = Math.min(1, (t - exT0) / 900); ex = 0.4 + 0.6 * (1 - Math.pow(1 - k, 3)); if (k >= 1) { exT0 = 0; ex = 1; } }
+    if (spinT0) { const k = Math.min(1, (t - spinT0) / 1400); yaw = spinFrom + (1 - Math.pow(1 - k, 3)) * Math.PI * 2; if (k >= 1) { spinT0 = 0; yaw = yawBase = spinFrom; swayT0 = t; } }
+    else if (!drag) yaw = yawBase + 0.16 * Math.sin((t - swayT0) * 0.0005);
+    order.forEach(id => { const tg = sel === id ? 9 : 0; lift[id] += (tg - lift[id]) * 0.18; });
+    render();
+    raf = vis ? requestAnimationFrame(loop) : 0;
+  }
+  function setVis(v) {
+    vis = v;
+    if (reduce) { render(); return; }
+    if (v && !exploded) { exploded = true; ex = 0.4; exT0 = performance.now(); }
+    if (v && !raf) raf = requestAnimationFrame(loop);
+  }
+  function updateLabels() {
+    order.forEach(id => {
+      const lv = state.a[id], st = lv == null ? UNK.label : ST[lv].label, lb = parts[id].lb;
+      lb.innerHTML = glyph(lv, 16) + "<b>" + esc(mobile ? LBY[id].m : LBY[id].name) + "</b><i>" + st + "</i>";
+      lb.setAttribute("aria-label", LBY[id].name + ": " + st + ". Select to answer or change.");
+      lb.classList.toggle("sel", sel === id);
+    });
+  }
+  function select(id, jump) {
+    sel = id; updateLabels();
+    if (reduce) { order.forEach(k => { lift[k] = sel === k ? 9 : 0; }); render(); }
+    if (jump && id) goTo(QUESTIONS.findIndex(q => q.id === id), true);
+  }
+  svg.addEventListener("pointerdown", e => {
+    const g = e.target.closest ? e.target.closest(".slab") : null;
+    drag = { x: e.clientX, yaw, moved: false, id: g ? g.dataset.id : null }; spinT0 = 0;
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return; const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    if (drag.moved) { yaw = drag.yaw + dx * 0.011; if (reduce) render(); }
+  });
+  const end = e => { if (!drag) return; const d = drag; drag = null; yawBase = yaw; swayT0 = performance.now(); if (!d.moved && d.id && e.type === "pointerup") select(d.id, true); };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => setVis(es[0].isIntersecting), { threshold: 0.15 }).observe(fig); else setVis(true);
+  if ("ResizeObserver" in window) new ResizeObserver(layout).observe(fig); else window.addEventListener("resize", layout);
+  updateLabels(); layout();
+  return {
+    update() { updateLabels(); if (reduce || !raf) render(); },
+    select,
+    celebrate() { if (reduce) return; spinFrom = yawBase; spinT0 = performance.now(); if (!raf && vis) raf = requestAnimationFrame(loop); }
+  };
+}
+
+/* ---------- questions ---------- */
+let advT = 0;
+function goTo(i, scroll) {
+  if (i < 0) return; clearTimeout(advT);
+  state.step = clamp(i, 0, NQ - 1); save(); renderQ(); syncSel();
+  if (scroll && window.innerWidth < 900) $("#qcard").scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+}
+function syncSel() { const q = QUESTIONS[state.step]; if (stack) stack.select(q.layer ? q.id : null, false); }
+function renderQ() {
+  const i = state.step, q = QUESTIONS[i], a = state.a, card = $("#qcard");
+  card.textContent = "";
+  const prog = h("div", { class: "q-prog", "aria-hidden": "true" });
+  QUESTIONS.forEach((qq, j) => { const sp = h("span"); if (a[qq.id] != null) { sp.className = "done"; if (qq.layer) sp.style.background = ST[a[qq.id]].c; } if (j === i) sp.classList.add("cur"); prog.append(sp); });
+  const opts = h("div", { class: "opts", role: "radiogroup", "aria-labelledby": "q-title" });
+  q.opts.forEach((o, k) => {
+    const v = q.layer ? k : o.v;
+    const b = h("button", { type: "button", class: "opt", role: "radio", "aria-checked": String(a[q.id] === v), id: "opt-" + q.id + "-" + k }, h("span", { class: "dot" }), h("span", {}, q.layer ? o : o.t));
+    b.addEventListener("click", () => answer(q.id, v)); opts.append(b);
+  });
+  const back = h("button", { type: "button", class: "btn", id: "q-back" }, "Back");
+  if (i === 0) back.setAttribute("disabled", ""); back.addEventListener("click", () => goTo(i - 1));
+  const done = complete(a);
+  let next;
+  if (i < NQ - 1) { next = h("button", { type: "button", class: "btn" + (a[q.id] != null ? " solid" : ""), id: "q-next" }, "Next"); if (a[q.id] == null) next.setAttribute("disabled", ""); next.addEventListener("click", () => goTo(i + 1)); }
+  else if (done) next = h("a", { class: "btn solid", href: "#plan", id: "q-next" }, "See my plan");
+  else next = h("button", { type: "button", class: "btn", id: "q-next", disabled: "" }, a[q.id] == null ? "Answer to finish" : "Answer the skipped questions");
+  const reset = h("button", { type: "button", class: "link", id: "q-reset" }, "Start over");
+  reset.addEventListener("click", () => { state = { a: {}, step: 0, done: {} }; save(); renderQ(); syncSel(); stack.update(); renderResult(); renderPlan(); updateIbm(); });
+  card.append(prog, h("p", { class: "q-count" }, "Question " + (i + 1) + " of " + NQ), h("h3", { id: "q-title", tabindex: "-1" }, q.title), h("p", { class: "help" }, q.help), opts, h("div", { class: "q-nav" }, back, next));
+  if (answered(a) > 0) card.append(h("p", { style: "margin-top:14px" }, reset));
+}
+function answer(id, v) {
+  const was = complete(state.a);
+  state.a[id] = v; save();
+  stack.update(); renderResult(); renderPlan(); updateIbm();
+  const now = complete(state.a);
+  if (!was && now) { stack.celebrate(); countUp(); }
+  clearTimeout(advT); renderQ();
+  if (state.step < NQ - 1) advT = setTimeout(() => { state.step++; save(); renderQ(); syncSel(); const t = $("#q-title"); if (t) t.focus({ preventScroll: true }); }, reduce ? 0 : 360);
+}
+function renderResult() {
+  const a = state.a, nAns = answered(a), done = nAns === NQ, sc = score(a), b = band(sc);
+  $("#r-score").textContent = done ? sc : "–";
+  const m = $("#r-meter"); m.style.width = done ? sc + "%" : "0"; m.style.background = done ? ST[b].c : "";
+  $("#r-verdict").textContent = done ? BAND[b] + ". " + BANDTXT[b] : nAns + " of " + NQ + " answered. Your score appears when you finish.";
+  $("#r-pri").textContent = done ? "Priority: " + PRI[priority(a)] + ". " + priorityWhy(a) : "";
+  $("#r-go").hidden = !done;
+}
+function countUp() {
+  if (reduce) return; const el = $("#r-score"), target = score(state.a), t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1 && complete(state.a)) requestAnimationFrame(step); else renderResult(); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- plan ---------- */
+let lastPlan = null, lastA = null;
+const canSave = true;
+function renderPlan() {
+  const done = complete(state.a), a = done ? state.a : EXAMPLE, plan = buildPlan(a, !done), now = new Date();
+  lastPlan = plan; lastA = a;
+  let html = "";
+  if (!done) html += "<p class=\"flag\">Example for a typical starting point. <a href=\"#check\">Answer the check</a> to replace it with yours. " + answered(state.a) + " of " + NQ + " answered.</p>";
+  html += "<p class=\"meta\">Generated " + esc(fmtDate(now)) + "</p><h3>Post-quantum migration plan</h3>";
+  html += "<div class=\"sum\"><div><span>Readiness</span><b>" + plan.score + " / 100</b><i>" + BAND[plan.band] + ". " + esc(BANDTXT[plan.band]) + "</i></div>";
+  html += "<div><span>Priority</span><b>" + PRI[plan.pri] + "</b><i>" + esc(priorityWhy(a)) + "</i></div>";
+  html += "<div><span>Dates that bind you</span><ul>" + BIND[a.sector].map(d => "<li>" + esc(d) + "</li>").join("") + "</ul></div></div>";
+  html += "<ul class=\"lay\">" + LAYERS.map(L => "<li>" + glyph(a[L.id], 14, true) + esc(L.name) + " <em>" + ST[a[L.id]].label + "</em></li>").join("") + "</ul>";
+  html += "<div class=\"exp\"><button type=\"button\" class=\"pbtn solid\" id=\"x-copy\">Copy plan as text</button>";
+  html += "<button type=\"button\" class=\"pbtn\" id=\"x-md\"" + (canSave ? "" : " hidden") + ">Download Markdown</button>";
+  html += "<button type=\"button\" class=\"pbtn\" id=\"x-html\"" + (canSave ? "" : " hidden") + ">Download printable page</button>";
+  html += "<button type=\"button\" class=\"pbtn\" id=\"x-print\">Print or save as PDF</button>";  html += "<span class=\"exp-msg\" id=\"x-msg\" role=\"status\"></span></div>";
+  horizons(now).forEach((H, i) => {
+    const acts = plan.acts.filter(x => x.h === i); if (!acts.length) return;
+    html += "<details class=\"hz\"" + (i < 2 ? " open" : "") + "><summary><h4>" + esc(H.t) + " <small>" + esc(H.sub) + "</small></h4><span class=\"n\">" + acts.length + (acts.length === 1 ? " step" : " steps") + "</span></summary><p>" + esc(H.note) + "</p>";
+    acts.forEach(x => {
+      const cid = "chk-" + x.id;
+      html += "<div class=\"act\"><input type=\"checkbox\" id=\"" + cid + "\"" + (state.done[x.id] ? " checked" : "") + "><div><label for=\"" + cid + "\">" + esc(x.todo) + "</label>";
+      html += "<p class=\"done\">Done when: " + esc(x.done) + "</p>";
+      if (x.date) html += "<span class=\"dl\">" + esc(x.date) + "</span>";
+      html += "<div class=\"ibm-row\"><span>With IBM</span>" + x.ibm.map(n => "<span class=\"ibm-chip\">" + esc(n) + "</span>").join("") + "</div>";
+      html += "<details><summary>Why now, and how IBM helps</summary><p>" + esc(x.why) + "</p><p class=\"ib\">" + esc(x.how) + "</p></details></div></div>";
+    });
+    html += "</details>";
+  });
+  if (plan.keep.length) html += "<section class=\"hz keep\"><h4>Already in place</h4><ul>" + plan.keep.map(k => "<li><strong>" + esc(k.layer) + ".</strong> " + esc(k.t) + "</li>").join("") + "</ul></section>";
+  html += "<p class=\"fine\">Self-assessment, not an audit. Unofficial briefing, not an IBM publication. Facts as of " + esc(fmtDate(UPDATED)) + ".</p>";
+  $("#sheet").innerHTML = html;
+}
+function say(t) { const m = $("#x-msg"); if (m) m.textContent = t; }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall through */ }
+  try { const ta = h("textarea", { style: "position:fixed;top:0;left:0;opacity:0" }); ta.value = t; document.body.append(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+function saveFile(filename, data, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([data], { type: type || "text/plain" })), a = h("a", { href: url, download: filename });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say("Saved " + filename + ".");
+  } catch (e) { say("The download did not start. Copy the plan instead."); }
+}
+function printPlan() {
+  const closed = $$("details:not([open])", $("#sheet"));
+  closed.forEach(d => { d.open = true; });
+  const restore = () => { closed.forEach(d => { d.open = false; }); window.removeEventListener("afterprint", restore); };
+  window.addEventListener("afterprint", restore); window.print();
+}
+function initExport() {
+  const sheet = $("#sheet");
+  sheet.addEventListener("change", e => { const t = e.target; if (t && t.type === "checkbox" && t.id.indexOf("chk-") === 0) { state.done[t.id.slice(4)] = t.checked; save(); } });
+  sheet.addEventListener("click", async e => {
+    const b = e.target.closest ? e.target.closest("button") : null; if (!b || !lastPlan) return;
+    if (b.id === "x-copy") {
+      const txt = planText(lastPlan, lastA, false), ok = await copyText(txt);
+      if (ok) say("Copied. Paste it into a document, an email or a ticket.");
+      else { say("Copying is blocked here. Select the text below and copy it."); if (!$("#copybox")) { const ta = h("textarea", { id: "copybox", readonly: "", "aria-label": "Plan as text" }); ta.value = txt; $(".exp", sheet).after(ta); ta.focus(); ta.select(); } }
+    } else if (b.id === "x-md" && canSave) saveFile("post-quantum-migration-plan.md", planText(lastPlan, lastA, true), "text/markdown");
+    else if (b.id === "x-html" && canSave) saveFile("post-quantum-migration-plan.html", planHTML(lastPlan, lastA), "text/html");
+    else if (b.id === "x-print") printPlan();  });
+}
+
+/* ---------- IBM matches ---------- */
+function updateIbm() {
+  const done = complete(state.a);
+  $$(".pf-col li[data-layers]").forEach(li => {
+    const hits = done ? li.dataset.layers.split(" ").filter(id => state.a[id] != null && state.a[id] <= 1) : [];
+    li.classList.toggle("hit", hits.length > 0);
+    const em = $("em", li); if (em) em.textContent = hits.length ? "Helps with: " + hits.map(id => LBY[id].m).join(", ") : "";
+  });
+}
+
+/* ---------- render the data block ---------- */
+const UPDATED = new Date(DATA.updated + "T00:00:00");
+const fmtShort = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function ageDays() { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.max(0, Math.round((t - UPDATED) / 864e5)); }
+function agoText(n) { return n === 0 ? "today" : n === 1 ? "yesterday" : n < 60 ? n + " days ago" : n < 730 ? Math.round(n / 30.44) + " months ago" : (n / 365.25).toFixed(1) + " years ago"; }
+function renderAge() {
+  const n = ageDays(), d = fmtDate(UPDATED), sd = $("#stamp-date");
+  sd.textContent = d; sd.setAttribute("datetime", DATA.updated);
+  $("#stamp-age").textContent = n > 0 ? ", " + agoText(n) : "";
+  $("#now-asof").textContent = "As of " + d;
+  $("#foot-asof").textContent = "Facts as of " + d + ".";
+  $("#ibm-asof").textContent = "Product details as of " + DATA.ibm.asOf + ". Versions change, and IBM's own pages have the current ones.";
+  $("#sv-upkeep").textContent = "Facts were last checked on " + d + ". Countdowns, the plan's dates and the calculator use today's date. News, market figures and product versions are only as fresh as that last check.";
+  const stale = n > DATA.staleAfterDays;
+  $$("[data-stale]").forEach(el => {
+    el.hidden = !stale; if (!stale) return;
+    el.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 1.6l7 12.4H1z\" fill=\"#fbb315\"/><path d=\"M8 6v4M8 11.6v.6\" stroke=\"#0b0b0b\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><span></span>";
+    $("span", el).textContent = "This page was last updated " + agoText(n) + ". The check, the plan and the dates still apply. News, market figures and product versions may have moved since.";
+  });
+}
+function renderLatest() {
+  const L = DATA.latest, tl = $("#now-tl"), lg = $("#now-ledger");
+  $("#now-period").textContent = L.title;
+  L.events.forEach(e => tl.append(h("li", {}, h("time", { datetime: e.date }, fmtShort(e.date)), h("div", {}, h("h4", {}, e.title), h("p", {}, e.text)))));
+  L.ledger.forEach(g => { const ul = h("ul"); g.items.forEach(t => ul.append(h("li", {}, t))); lg.append(h("div", {}, h("h4", {}, g.title), ul)); });
+}
+function renderRisk() {
+  const R = DATA.risk, tb = $("#q-tbody"), box = $("#risk-txt");
+  R.estimates.forEach(p => tb.append(h("tr", {}, h("td", {}, p.when), h("td", {}, p.q), h("td", {}, p.note))));
+  tb.append(h("tr", {}, h("td", {}, "Built so far"), h("td", {}, R.built.q), h("td", {}, R.built.note)));
+  R.notes.forEach(nt => { const d = h("div", {}, h("h3", {}, nt.title)); nt.paras.forEach(t => d.append(h("p", {}, t))); box.append(d); });
+}
+function renderMarket() {
+  const M = DATA.market, tiles = $("#market-tiles"), mv = $("#moves"), rd = $("#reading"), mt = $("#meters");
+  $("#market-h").textContent = M.title; $("#market-lede").textContent = M.lede;
+  M.tiles.forEach(t => tiles.append(h("div", { class: "card tile" }, h("b", {}, t.v), h("span", {}, t.t))));
+  $("#moves-title").textContent = M.movesTitle; $("#moves-note").textContent = M.movesNote;
+  const vs = M.moves.map(x => x.v), lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max(0, Math.max.apply(null, vs)), range = (hi - lo) || 1, zero = (0 - lo) / range * 100;
+  mv.style.setProperty("--zero", zero.toFixed(2) + "%");
+  M.moves.forEach(x => {
+    const bar = h("i", x.v < 0 ? { class: "neg" } : {});
+    bar.style.left = (x.v < 0 ? (x.v - lo) / range * 100 : zero).toFixed(2) + "%"; bar.style.width = (Math.abs(x.v) / range * 100).toFixed(2) + "%";
+    const row = h("div", { class: "mv", tabindex: "0" }, h("span", { class: "mv-n" }, x.n, h("i", {}, x.w)), h("span", { class: "mv-v" }, x.label), h("span", { class: "mv-b" }, bar));
+    row.dataset.tipV = x.tip; row.dataset.tipL = x.src; mv.append(row);
+  });
+  M.reading.forEach(r => rd.append(h("li", {}, h("b", {}, r.b), " " + r.t)));
+  $("#gap-title").textContent = M.gapTitle; $("#gap-lede").textContent = M.gapLede;
+  M.readiness.forEach(r => {
+    const b = h("span", { class: "mt-b" }); if (r.v > 0) { const f = h("i"); f.style.width = Math.min(100, r.v) + "%"; b.append(f); }
+    mt.append(h("div", { class: "mt" }, h("span", { class: "mt-n" }, r.n, h("i", {}, r.src)), h("span", { class: "mt-v" }, r.label), b));
+  });
+}
+function renderIbm() {
+  const I = DATA.ibm, wv = $("#ibm-waves"), st = $("#ibm-starts"), sd = $("#std-list");
+  const cols = (target, groups) => { const box = $(target); groups.forEach(g => { const ul = h("ul"); g.items.forEach(it => ul.append(h("li", { "data-layers": it.layers.join(" ") }, h("b", {}, it.name), h("span", {}, it.text), h("em")))); box.append(h("div", { class: "pf-col" }, h("h4", {}, g.group), ul)); }); };
+  cols("#ibm-built", I.builtIn); cols("#ibm-offer", I.offerings);
+  $("#ibm-sched-note").textContent = I.scheduleNote; $("#ibm-zero").textContent = I.clientZero;
+  I.waves.forEach(w => wv.append(h("li", {}, h("time", {}, w.when), h("div", {}, h("b", {}, w.title), h("span", {}, w.text)))));
+  I.starts.forEach(s => { const li = h("li", {}, h("b", {}, s.b), " " + s.t); if (s.link) li.append(" ", h("a", { href: s.link[1] }, s.link[0])); st.append(li); });
+  DATA.standards.forEach(s => sd.append(h("dt", {}, s.name), h("dd", {}, s.text)));
+}
+function renderSources() {
+  const box = $("#sv-groups");
+  DATA.sources.forEach(g => {
+    const ul = h("ul");
+    g.items.forEach(parts => { const li = h("li"); parts.forEach(p => li.append(typeof p === "string" ? p : h("a", { href: p[1] }, p[0]))); ul.append(li); });
+    box.append(h("h3", { id: g.id }, g.title), ul);
+  });
+}
+
+/* ---------- nav, progress, routing ---------- */
+function initNav() {
+  const links = $$(".nav a"), map = new Map(links.map(a => [a.getAttribute("href").slice(1), a])), nav = $(".nav");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; links.forEach(l => l.classList.remove("on"));
+      const a = map.get(e.target.id); if (a) { a.classList.add("on"); nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2, behavior: reduce ? "auto" : "smooth" }); }
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    $$("main section[id]").forEach(s => io.observe(s));
+  }
+  const bar = $("#prog");
+  const onScroll = () => { const d = document.documentElement, max = d.scrollHeight - window.innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? clamp(window.scrollY / max, 0, 1) : 0) + ")"; };
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+}
+function initRoute() {
+  const sv = $("#sources-view"), app = $("#app"), back = $("#sv-back");
+  let pending = null, ret = "top";
+  $$("a[data-src]").forEach(a => a.addEventListener("click", () => { pending = a.dataset.src; const sec = a.closest("section[id]"); ret = sec ? sec.id : "top"; }));
+  function route() {
+    const open = (location.hash || "").slice(1) === "sources";
+    sv.classList.toggle("open", open); app.inert = open; document.body.style.overflow = open ? "hidden" : "";
+    if (open) { back.setAttribute("href", "#" + ret); sv.scrollTop = 0; const g = pending && document.getElementById(pending); pending = null; if (g) g.scrollIntoView(); back.focus({ preventScroll: true }); }
+  }
+  window.addEventListener("hashchange", route); route();
+}
+
+/* ---------- boot ---------- */
+function start(saved) {
+  load(saved);
+  renderAge(); renderLatest(); renderRisk(); renderMarket(); renderIbm(); renderSources();
+  initLattice(); drawQubits(); initMosca(); initDates();
+  stack = initStack(); renderQ(); syncSel(); renderResult(); renderPlan(); updateIbm();
+  initExport(); initNav(); initRoute(); bindTips();
+  let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawQubits(); drawRunway(); }, 120); });
+}
+start({});
+})();
+</script>
+</body>
+</html>
