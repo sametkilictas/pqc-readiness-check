@@ -30,7 +30,7 @@ A personal project by Samet Kilictas, who works at IBM. It is unofficial and not
 
 Everything that goes out of date sits in two blocks at the top of the script in `index.html`:
 
-1. `DATA` holds every fact shown on the page: the latest developments, qubit estimates, deadlines, adoption figures, IBM product details, standards and sources.
+1. `DATA` holds every fact shown on the page: the latest developments, qubit estimates, deadlines, adoption figures, IBM product details and announcements, standards and sources.
 2. The model block right after it (`LAYERS`, `QUESTIONS`, `BIND`, `KEEP`, `ACTIONS`) holds the questions and the steps the plan is built from.
 
 To update the page:

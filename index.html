@@ -566,6 +566,11 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .waves span{display:block;color:var(--ink-2);font-size:.92rem}
 .starts{margin:14px 0 0;padding-left:20px;display:grid;gap:12px;color:var(--ink-2);font-size:.96rem}
 .starts b{color:var(--ink);font-weight:600}
+.ibm-news{margin-top:16px}
+.news{list-style:none;margin:14px 0 0;padding:0;display:grid}
+.news li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line);color:var(--ink-2);font-size:.95rem}
+.news time{font:500 14px/1.5 var(--mono);color:var(--ibm)}
+@media(min-width:900px){.news{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}.news li{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}}
 .std{margin-top:16px}
 .std h3{font:600 1.14rem/1.3 var(--body)}
 .std dl{display:grid;grid-template-columns:1fr;gap:0;margin:12px 0 0}
@@ -597,6 +602,10 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
         <p>Software and consulting.</p>
         <div class="pf-cols" id="ibm-offer"></div>
       </div>
+    </div>
+    <div class="pf rv ibm-news">
+      <h3>What IBM has announced</h3>
+      <ol class="news" id="ibm-news"></ol>
     </div>
     <div class="ibm-more" data-kids>
       <div class="pf">
@@ -686,7 +695,7 @@ const motion = !reduce && document.documentElement.classList.contains("mo");   /
    than "staleAfterDays". Dates use the form YYYY-MM-DD.
    ===================================================================== */
 const DATA = {
-  updated: "2026-12-09",
+  updated: "2026-12-10",
   staleAfterDays: 60,
 
   latest: {
@@ -696,7 +705,8 @@ const DATA = {
       { date: "2026-11-30", title: "An AI model finds new lattice maths", text: "Anthropic publishes four papers of results from an internal model. A review group of cryptographers finds they fall far short of threatening the NIST standards." },
       { date: "2026-12-02", title: "The NSA says accelerate now", text: "It tells owners, operators and vendors of US national-security systems to speed up immediately, citing discoveries disclosed by AI developers. US agencies jointly say the threat is not immediate or widespread. Nine technology companies back the guidance, and the UK's NCSC tells organizations to adopt post-quantum TLS now." },
       { date: "2026-12-03", title: "Browsers and networks pull dates forward", text: "Chrome sets 15 March 2027 as the day it stops trusting certificate authorities that use ECDSA P-256 keys. Cloudflare moves its full migration from 2029 to 2027." },
-      { date: "2026-12-05", title: "Two AI labs confirm weaknesses", text: "Anthropic and OpenAI say their unreleased models independently found weaknesses in some of the cryptography that protects the internet. They name no algorithm, say NIST's post-quantum standards are unaffected, and set the first half of 2027 for their own migrations." }
+      { date: "2026-12-05", title: "Two AI labs confirm weaknesses", text: "Anthropic and OpenAI say their unreleased models independently found weaknesses in some of the cryptography that protects the internet. They name no algorithm, say NIST's post-quantum standards are unaffected, and set the first half of 2027 for their own migrations." },
+      { date: "2026-12-07", title: "IBM supports the call and starts an event series", text: "IBM said on 3 December that it supports the NSA's call to accelerate and that replacing vulnerable cryptography has to start now. On 7 December it announced a series of events on migration. The first was set for 9 December and the second for 15 December." }
     ],
     ledger: [
       { title: "Known", items: ["The weaknesses sit in the mathematics of some algorithms in use today.", "NIST's post-quantum standards are not affected, according to the labs.", "US agencies see no immediate, widespread threat."] },
@@ -798,9 +808,16 @@ const DATA = {
       { when: "2028 to 2029", title: "Trust and identity", text: "Authentication, PKI and digital signatures, then operating systems, middleware and virtualization." }
     ],
     clientZero: "IBM tested its tools on itself first: Quantum Safe Explorer scanned 47 million lines of code in 5,815 repositories and flagged more than 3,900 issues.",
+    /* IBM's own announcements, oldest first. The wording must stay true after the dates in it have passed. */
+    news: [
+      { date: "2026-12-01", text: "IBM's CISO published the three-wave schedule shown below, with 2029 as the target year.", link: ["IBM newsroom", "https://newsroom.ibm.com/blog-ibm-advances-post-quantum-protections-for-clients"] },
+      { date: "2026-12-03", text: "IBM said it supports the NSA's call to accelerate, and that replacing vulnerable cryptography has to start now.", link: ["IBM statement", "https://www.prnewswire.com/news-releases/ibm-ceo-urges-immediate-action-on-post-quantum-security-points-to-technology-and-expertise-available-today-302957248.html"] },
+      { date: "2026-12-07", text: "IBM announced a series of events on migration. The first was set for 9 December 2026 and the second for 15 December 2026.", link: ["IBM lists the sessions", "https://www.ibm.com/solutions/quantum-safe"] }
+    ],
     starts: [
       { b: "Take the two free Quantum Safe Academy courses.", t: "An orientation and a foundation course, each with a credential.", link: ["IBM Quantum Safe services", "https://www.ibm.com/services/quantum-safe"] },
       { b: "Start the 90-day free trial of IBM Quantum Safe software.", t: "IBM offers it from its Quantum Safe page.", link: ["IBM Quantum Safe", "https://www.ibm.com/quantum/quantum-safe"] },
+      { b: "Ask IBM for a first discovery in your own environment.", t: "IBM covers it for qualified clients, with Quantum Safe software and specialist hours. The results are yours to keep.", link: ["IBM Quantum Safe solutions", "https://www.ibm.com/solutions/quantum-safe"] },
       { b: "Ask IBM Consulting about the Prioritization Offer.", t: "Strategy, discovery and a jumpstart for the migration." }
     ]
   },
@@ -824,7 +841,8 @@ const DATA = {
       [["Chrome Security Team on P-256 certificate authorities, 3 December 2026", "https://blog.google/security/keeping-https-connections-safe-in-chrome/"], "."],
       [["Cloudflare on its 2027 target, 3 December 2026", "https://blog.cloudflare.com/project-quantum-leap/"], "."],
       [["NIST IR 8547, Transition to Post-Quantum Cryptography Standards, final, 27 October 2026", "https://csrc.nist.gov/pubs/ir/8547/final"], "."],
-      [["Live Science on the lattice papers of 30 November 2026", "https://www.livescience.com/technology/artificial-intelligence/no-anthropic-didnt-break-encryption-heres-why-cryptographers-are-still-worried"], "."]
+      [["Live Science on the lattice papers of 30 November 2026", "https://www.livescience.com/technology/artificial-intelligence/no-anthropic-didnt-break-encryption-heres-why-cryptographers-are-still-worried"], "."],
+      [["IBM statement of 3 December 2026", "https://www.prnewswire.com/news-releases/ibm-ceo-urges-immediate-action-on-post-quantum-security-points-to-technology-and-expertise-available-today-302957248.html"], " and ", ["IBM announcement of 7 December 2026", "https://www.prnewswire.com/news-releases/ibm-accelerates-efforts-to-help-businesses-and-governments-transition-to-post-quantum-cryptography-302958806.html"], ". Session dates: ", ["IBM Quantum Safe solutions", "https://www.ibm.com/solutions/quantum-safe"], "."]
     ] },
     { id: "g-risk", title: "Risk", items: [
       [["Google, Tracking the cost of quantum factoring", "https://blog.google/security/tracking-cost-of-quantum-factori/"], ": the 2012, 2019 and 2025 estimates."],
@@ -858,7 +876,8 @@ const DATA = {
       [["IBM Research on its signature candidates", "https://research.ibm.com/blog/quantum-safe-nist-signatures"], ", and ", ["IBM on CBOM and CycloneDX", "https://www.ibm.com/quantum/blog/crypto-agility"], "."],
       [["IBM as client zero for Quantum Safe Explorer", "https://www.ibm.com/new/product-blog/empowering-cios-to-accelerate-crypto-agility-with-ibm-quantum-safe-explorer"], ", with figures as reported by ", ["Quantum Computing Report", "https://quantumcomputingreport.com/ibm-details-three-wave-post-quantum-cryptography-migration-roadmap-targeting-2029-enterprise-resilience/"], "."],
       [["Quantum-safe security for IBM Z", "https://www.ibm.com/z/quantum-safe"], ", ", ["LinuxONE post-quantum cryptography", "https://www.ibm.com/docs/en/linuxonibm/lxsw/lxsw_quantum.html"], ", ", ["Power11 live partition mobility", "https://community.ibm.com/community/user/blogs/daniel-frink/2025/09/09/powervm-post-quantum-security-for-lpm"], "."],
-      [["Red Hat on OpenShift 4.22", "https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift"], ", ", ["RHEL 10 post-quantum interoperability", "https://access.redhat.com/articles/7119430"], ", ", ["HashiCorp on Vault 2.2", "https://www.hashicorp.com/en/blog/modernize-pki-improve-crypto-agility-and-prepare-for-post-quantum-readiness"], ", ", ["IBM Java APAR IJ55116", "https://www.ibm.com/support/pages/node/7237774"], "."]
+      [["Red Hat on OpenShift 4.22", "https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift"], ", ", ["RHEL 10 post-quantum interoperability", "https://access.redhat.com/articles/7119430"], ", ", ["HashiCorp on Vault 2.2", "https://www.hashicorp.com/en/blog/modernize-pki-improve-crypto-agility-and-prepare-for-post-quantum-readiness"], ", ", ["IBM Java APAR IJ55116", "https://www.ibm.com/support/pages/node/7237774"], "."],
+      [["IBM statement of 3 December 2026", "https://www.prnewswire.com/news-releases/ibm-ceo-urges-immediate-action-on-post-quantum-security-points-to-technology-and-expertise-available-today-302957248.html"], ", ", ["IBM announcement of 7 December 2026", "https://www.prnewswire.com/news-releases/ibm-accelerates-efforts-to-help-businesses-and-governments-transition-to-post-quantum-cryptography-302958806.html"], " and ", ["IBM Quantum Safe solutions", "https://www.ibm.com/solutions/quantum-safe"], ": the event series, and the first discovery at no cost for qualified clients."]
     ] }
   ]
 };
@@ -1822,6 +1841,8 @@ function renderIbm() {
   $("#ibm-sched-note").textContent = I.scheduleNote; $("#ibm-zero").textContent = I.clientZero;
   I.waves.forEach(w => wv.append(h("li", {}, h("time", {}, w.when), h("div", {}, h("b", {}, w.title), h("span", {}, w.text)))));
   I.starts.forEach(s => { const li = h("li", {}, h("b", {}, s.b), " " + s.t); if (s.link) li.append(" ", h("a", { href: s.link[1] }, s.link[0])); st.append(li); });
+  const nw = $("#ibm-news");
+  (I.news || []).forEach(n => { const d = h("div", {}, n.text); if (n.link) d.append(" ", h("a", { href: n.link[1] }, n.link[0])); nw.append(h("li", {}, h("time", { datetime: n.date }, fmtShort(n.date)), d)); });
   DATA.standards.forEach(s => sd.append(h("dt", {}, s.name), h("dd", {}, s.text)));
 }
 function renderSources() {
