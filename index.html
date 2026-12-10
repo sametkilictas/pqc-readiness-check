@@ -41,6 +41,10 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .src{margin-top:28px;font-size:14px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* Turn motion on before the first paint so nothing flashes before it animates in. If the page script has not finished after four seconds, turn it off again so nothing stays hidden. */
+(function(){var d=document.documentElement;try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){d.classList.add("mo");setTimeout(function(){if(!window.__pqReady)d.classList.remove("mo")},4000)}}catch(e){}})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -52,19 +56,41 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .brand .long{display:none}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0;position:relative}
 .nav::-webkit-scrollbar{display:none}
-.nav a{padding:8px 10px;font-size:14.5px;color:var(--ink-2);text-decoration:none;white-space:nowrap;border-radius:6px}
-.nav a.on{color:var(--ink);background:var(--raised)}
+.nav a{position:relative;z-index:1;padding:8px 10px;font-size:14.5px;color:var(--ink-2);text-decoration:none;white-space:nowrap;border-radius:6px;transition:color .25s}
+.nav a.on{color:var(--ink)}
+.nav-ind{position:absolute;left:0;top:50%;width:0;height:32px;margin-top:-16px;border-radius:6px;background:var(--raised);opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.2,.7,.1,1),width .4s cubic-bezier(.2,.7,.1,1),opacity .3s}
 .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
 @media(min-width:720px){.brand .long{display:inline}.brand .short{display:none}}
+</style>
+<style>
+/* Motion. Everything rests in its visible state. Hidden starting states exist only under .mo, which a script in the head sets when motion is allowed and removes again if the page script fails. The page reads the same with reduced motion or without scripts. */
+.sec{position:relative;border-top-color:transparent}
+.sec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line);transform-origin:0 50%}
+.mo .sec::before{transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.mo .sec.in::before{transform:scaleX(1)}
+.mo .sec>.wrap>h2{clip-path:inset(0 0 100% 0);transform:translateY(.3em);transition:clip-path .85s cubic-bezier(.2,.7,.1,1),transform .85s cubic-bezier(.2,.7,.1,1)}
+.mo .sec.in>.wrap>h2{clip-path:inset(-10% -5% -25% -5%);transform:none}
+.mo .sec>.wrap>.lede,.mo .sec>.wrap>.asof{opacity:0;transform:translateY(14px);transition:opacity .7s .16s,transform .7s cubic-bezier(.2,.7,.1,1) .16s}
+.mo .sec.in>.wrap>.lede,.mo .sec.in>.wrap>.asof{opacity:1;transform:none}
+.mo [data-kids]>*,.mo .rv{opacity:0;transform:translateY(18px);transition:opacity .65s,transform .65s cubic-bezier(.2,.7,.1,1);transition-delay:calc(var(--i,0)*90ms)}
+.mo [data-kids].in>*,.mo .rv.in{opacity:1;transform:none}
+.btn,.chip,.pbtn{transition:transform .16s,background-color .2s,border-color .2s,color .2s,box-shadow .25s}
+.btn:active,.chip:active,.pbtn:active{transform:scale(.96)}
+@media(hover:hover){.btn.solid:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgba(241,239,246,.6)}.btn:not(.solid):hover,.chip:not([aria-pressed="true"]):hover{background:var(--raised)}.glow{position:relative}.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(241,239,246,.085),transparent 65%)}.glow:hover::after{opacity:1}}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{transform:scale(.35)}}
+@keyframes ring{0%{transform:scale(1);opacity:.8}75%,100%{transform:scale(3.6);opacity:0}}
+@media print{.sec::before{display:none}.mo .sec>.wrap>*,.mo [data-kids]>*,.mo .rv,.mo [data-rv]{opacity:1!important;transform:none!important;clip-path:none!important}}
 </style>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><span class="short">PQ Check</span><span class="long">Post-Quantum Readiness Check</span></a>
     <nav class="nav" aria-label="Sections">
+      <i class="nav-ind" aria-hidden="true"></i>
       <a href="#now">Latest</a>
       <a href="#risk">Risk</a>
-      <a href="#market">Markets</a>
       <a href="#dates">Dates</a>
+      <a href="#adoption">Adoption</a>
       <a href="#check">Check</a>
       <a href="#plan">Plan</a>
       <a href="#ibm">IBM</a>
@@ -79,17 +105,48 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .hero{position:relative;overflow:hidden}
 #lattice{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(18,17,23,.94) 0%,rgba(18,17,23,.7) 55%,rgba(18,17,23,.25) 100%),linear-gradient(180deg,rgba(18,17,23,0) 40%,var(--bg) 96%)}
-.hero-in{position:relative;z-index:1;padding-top:clamp(44px,9vw,120px);padding-bottom:clamp(44px,8vw,104px)}
+.hero-in{position:relative;z-index:1;padding-top:clamp(44px,9vw,120px);padding-bottom:clamp(36px,7vw,88px)}
 .stamp{font:400 14px/1.3 var(--mono);color:var(--ink-2)}
 .hero h1{font-size:clamp(2.5rem,8.3vw,5.4rem);line-height:.98;letter-spacing:-.035em;max-width:13ch;margin-top:18px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.16em;margin-bottom:-.16em}
+.hero h1 .w>span{display:inline-block}
 .hero .lede{max-width:56ch;margin-top:22px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.nextup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;margin-top:26px;padding:12px 16px;max-width:540px;border:1px solid var(--line-2);border-radius:12px;background:rgba(26,25,33,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-decoration:none}
+.nx-l{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.nx-dot{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
+.mo .nx-dot{animation:nxdot 2s ease-out infinite}
+@keyframes nxdot{0%{box-shadow:0 0 0 0 rgba(241,239,246,.6)}75%,100%{box-shadow:0 0 0 9px rgba(241,239,246,0)}}
+.nx-c{display:inline-flex;align-items:flex-end;justify-self:end;font:500 clamp(1.02rem,4.5vw,1.26rem)/1.2 var(--mono);white-space:nowrap}
+.nx-c .dg{position:relative;display:block;width:1ch;height:1.2em;overflow:hidden}
+.nx-c .dg i{position:absolute;inset:0;font-style:normal;text-align:center}
+.nx-c .dg i.in{animation:dgin .34s cubic-bezier(.2,.8,.2,1)}
+.nx-c .dg i.out{animation:dgout .34s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes dgin{from{transform:translateY(100%)}}
+@keyframes dgout{to{transform:translateY(-100%)}}
+.nx-c .u{color:var(--ink-2);margin:0 .6ch 0 .12ch}
+.nx-c .u:last-child{margin-right:0}
+.nx-t{grid-column:1 / -1;font-size:.95rem;line-height:1.4;color:var(--ink-2)}
+.nx-t b{font-weight:600;color:var(--ink);margin-right:2px}
+@media(hover:hover){.nextup:hover{border-color:var(--ink)}}
 .hero .note{margin-top:22px;font-size:14.5px;color:var(--ink-2);max-width:56ch}
 .stale{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;margin-top:18px;padding:12px 14px;border:1px solid var(--line-2);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--surface);font-size:.95rem;max-width:62ch}
 .stale svg{margin-top:3px}
 .latcap{position:relative;z-index:1;padding-bottom:18px}
-.latcap p{font-size:13px;color:var(--ink-3);max-width:46ch}
+.latcap p{font-size:13px;color:var(--ink-3);max-width:50ch}
 @media(min-width:820px){.hero::after{background:linear-gradient(90deg,var(--bg) 0%,rgba(18,17,23,.86) 36%,rgba(18,17,23,0) 74%)}.latcap p{margin-left:auto;text-align:right}}
+.mo .hero h1{visibility:hidden}
+.mo .hero.go h1{visibility:visible}
+.mo .hero h1 .w>span{transform:translateY(112%)}
+.mo .hero.go h1 .w>span{transform:none;transition:transform .95s cubic-bezier(.2,.8,.1,1);transition-delay:calc(.12s + var(--i,0)*65ms)}
+.mo .hero .stamp,.mo .hero .lede,.mo .hero .cta,.mo .hero .nextup,.mo .hero .note,.mo .hero .latcap{opacity:0;transform:translateY(16px)}
+.mo .hero.go .stamp,.mo .hero.go .lede,.mo .hero.go .cta,.mo .hero.go .nextup,.mo .hero.go .note,.mo .hero.go .latcap{opacity:1;transform:none}
+.mo .hero.go .stamp{transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.1,1)}
+.mo .hero.go .lede{transition:opacity .8s .6s,transform .8s cubic-bezier(.2,.7,.1,1) .6s}
+.mo .hero.go .cta{transition:opacity .8s .72s,transform .8s cubic-bezier(.2,.7,.1,1) .72s}
+.mo .hero.go .nextup{transition:opacity .8s .84s,transform .8s cubic-bezier(.2,.7,.1,1) .84s,border-color .2s}
+.mo .hero.go .note{transition:opacity .8s .94s,transform .8s cubic-bezier(.2,.7,.1,1) .94s}
+.mo .hero.go .latcap{transition:opacity .8s 1.15s,transform .8s cubic-bezier(.2,.7,.1,1) 1.15s}
 </style>
 <header class="hero" id="top">
   <canvas id="lattice" aria-hidden="true"></canvas>
@@ -101,31 +158,39 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
       <a class="btn solid" href="#check">Check my infrastructure</a>
       <a class="btn" href="#now">See the latest</a>
     </div>
+    <a class="nextup" id="nextup" href="#dates" hidden>
+      <span class="nx-l"><i class="nx-dot" aria-hidden="true"></i>Next deadline in</span>
+      <span class="nx-c" id="nx-clock" aria-hidden="true"></span>
+      <span class="nx-t" id="nx-title"></span>
+    </a>
     <p class="note">Unofficial briefing. The plan works with any supplier and shows where IBM can help.</p>
     <p class="stale" data-stale hidden></p>
   </div>
-  <div class="wrap latcap"><p>Behind the text: a point lattice. The new standards hide keys in lattices like this one, in hundreds of dimensions.</p></div>
+  <div class="wrap latcap"><p>Behind the text: a point lattice. The new standards rest on problems like this one: find the lattice point nearest to the marker. Easy in three dimensions, out of reach in hundreds.</p></div>
 </header>
 
 <style>
-.tl{list-style:none;margin:40px 0 0;padding:0}
-.tl li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
-.tl time{font:500 15px/1.5 var(--mono);color:var(--ink-2)}
-.tl h3{font:600 1.14rem/1.3 var(--body)}
+.tl{list-style:none;margin:40px 0 0;padding:0;--rail:80px}
+.tl li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:32px;padding:18px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:var(--rail);top:23px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2);z-index:1;transition:background-color .4s,border-color .4s,box-shadow .6s}
+.tl li.on::before{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 6px rgba(241,239,246,.1)}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:var(--rail);top:29px;bottom:-29px;width:2px;margin-left:-1px;background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/100% calc(var(--p,1)*100%),var(--line)}
+.tl time{font:500 15px/1.5 var(--mono);color:var(--ink-2);transition:color .4s}
+.tl li.on time{color:var(--ink)}
+.tl h4{font:600 1.14rem/1.3 var(--body)}
 .tl p{color:var(--ink-2);margin-top:6px;font-size:.98rem}
+.mo .tl li>div{opacity:.35;transform:translateX(10px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.1,1)}
+.mo .tl li.on>div{opacity:1;transform:none}
 .ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:36px}
 .ledger>div{background:var(--surface);padding:22px}
-.ledger h3{font:600 1rem/1.2 var(--body);margin-bottom:10px}
+.ledger h4{font:600 1rem/1.2 var(--body);margin-bottom:10px}
 .ledger ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:.96rem;display:grid;gap:8px}
-@media(min-width:720px){.tl li{grid-template-columns:110px minmax(0,1fr);gap:28px}}
-@media(min-width:980px){.now-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;align-items:start}.now-grid .ledger{grid-template-columns:1fr;margin-top:40px;position:sticky;top:76px}}
 .asof{font:400 14px/1.4 var(--mono);color:var(--ink-2);margin-top:10px}
 .period{font-size:clamp(1.3rem,3.2vw,1.7rem);line-height:1.2;letter-spacing:-.015em;margin-top:44px}
-.tl h4{font:600 1.14rem/1.3 var(--body)}
-.ledger h4{font:600 1rem/1.2 var(--body);margin-bottom:10px}
 .now-grid .tl{margin-top:16px}
 .now-grid .ledger{margin-top:28px}
-@media(min-width:980px){.now-grid .ledger{margin-top:16px}}
+@media(min-width:720px){.tl{--rail:128px}.tl li{grid-template-columns:104px minmax(0,1fr);gap:48px}}
+@media(min-width:980px){.now-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;align-items:start}.now-grid .ledger{grid-template-columns:1fr;margin-top:16px;position:sticky;top:76px}}
 </style>
 <section class="sec" id="now" aria-labelledby="now-h">
   <div class="wrap">
@@ -136,7 +201,7 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
     <h3 class="period" id="now-period"></h3>
     <div class="now-grid">
       <ol class="tl" id="now-tl"></ol>
-      <div class="ledger" id="now-ledger"></div>
+      <div class="ledger rv" id="now-ledger"></div>
     </div>
     <p class="src"><a href="#sources" data-src="g-now">Sources for this section</a></p>
   </div>
@@ -185,16 +250,32 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .mverdict.bad{border-left-color:var(--crit)}
 .mverdict.ok{border-left-color:var(--good)}
 @media(min-width:900px){.risk-grid{grid-template-columns:1.25fr .75fr}.hndl{grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start}}
+#qsvg .q-pt,#qsvg .q-pulse{transform-box:fill-box;transform-origin:center}
+#qsvg .q-pulse{opacity:0}
+#qsvg.pre .q-line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+#qsvg.pre .q-pt,#qsvg.pre .q-lb,#qsvg.pre .q-band{opacity:0}
+#qsvg.play .q-line{stroke-dasharray:var(--len);animation:qdraw 1.6s linear backwards}
+#qsvg.play .q-pt{animation:qpop .5s cubic-bezier(.2,1.7,.4,1) backwards;animation-delay:var(--d,0s)}
+#qsvg.play .q-lb{animation:fadein .5s backwards;animation-delay:calc(var(--d,0s) + .12s)}
+#qsvg.play .q-band{animation:fadein .9s backwards}
+.mo .live #qsvg:not(.pre):not(.play) .q-pulse{animation:ring 2.4s ease-out infinite}
+@keyframes qdraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes qpop{from{opacity:0;transform:scale(.2)}}
+.mbar,.mline{transition:left .28s cubic-bezier(.2,.7,.1,1),width .28s cubic-bezier(.2,.7,.1,1)}
+.mbar.over{background-size:14.142px 14.142px}
+.mo .live .mbar.over{animation:stripes .8s linear infinite}
+@keyframes stripes{to{background-position:14.142px 0}}
+.mverdict{transition:border-color .3s}
 </style>
 <section class="sec" id="risk" aria-labelledby="risk-h">
   <div class="wrap">
     <h2 id="risk-h">Two clocks are running</h2>
     <p class="lede">The first counts down to a quantum computer big enough to break today's public keys. The second is newer: AI systems that find shortcuts in the maths itself.</p>
-    <div class="risk-grid">
+    <div class="risk-grid" data-kids>
       <figure class="card fig" style="margin:0">
         <h3>Qubits needed to break RSA-2048, by published estimate</h3>
         <p class="sub">Physical qubits, log scale. Every estimate assumes hardware that does not exist yet.</p>
-        <div id="qchart"><svg id="qsvg" role="img"></svg></div>
+        <div id="qchart" data-rv data-live><svg id="qsvg" role="img"></svg></div>
         <p class="cap">These are papers, not demonstrations, and they assume different kinds of machine. The direction is what matters: each new error-correction scheme cuts the requirement again.</p>
         <details><summary>View as table</summary>
           <div class="tbl"><table>
@@ -206,7 +287,7 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
       <div class="risk-txt" id="risk-txt"></div>
     </div>
 
-    <div class="hndl">
+    <div class="hndl" data-kids>
       <div>
         <h3>Why waiting already costs you</h3>
         <p>Encrypted traffic can be copied today and opened years later. Agencies call it harvest now, decrypt later, and the NSA says adversaries are already collecting. The test is simple: will your data still matter when the lock fails?</p>
@@ -218,7 +299,7 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
           <div class="sl"><label for="my">Years you need to migrate <output id="myo" for="my"></output></label><input type="range" id="my" min="1" max="15" step="1" value="5"></div>
           <div class="sl"><label for="mz">Years until today's algorithms fail <output id="mzo" for="mz"></output></label><input type="range" id="mz" min="1" max="20" step="1" value="8"></div>
         </div>
-        <div class="mfig" id="mfig" role="img" aria-label="Timeline comparing migration time and data lifetime with the year the lock fails">
+        <div class="mfig" id="mfig" data-live role="img" aria-label="Timeline comparing migration time and data lifetime with the year the lock fails">
           <div class="mplot">
             <div class="mrow"><span>Migration</span><div class="mtrack"><i class="mbar" id="mb-mig" style="left:0;width:33%"></i></div></div>
             <div class="mrow"><span>Data sent on the last unprotected day must stay secret</span><div class="mtrack"><i class="mbar life" id="mb-sec" style="left:33%;width:60%"></i><i class="mbar over" id="mb-exp" style="left:53%;width:40%"></i></div></div>
@@ -230,63 +311,6 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
       </div>
     </div>
     <p class="src"><a href="#sources" data-src="g-risk">Sources for this section</a></p>
-  </div>
-</section>
-
-<style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:40px}
-.tile b{display:block;font:600 clamp(2.1rem,6.5vw,2.9rem)/1 var(--body)}
-.tile span{display:block;color:var(--ink-2);font-size:.95rem;margin-top:10px}
-@media(max-width:559px){.tile{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px}.tile b{font-size:1.85rem}.tile span{margin-top:0}}
-.mk-grid{display:grid;gap:24px;margin-top:24px}
-.mv{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center;padding:8px 0;border-radius:4px}
-.mv-n{font-size:.95rem}
-.mv-n i{font-style:normal;color:var(--ink-2);font-size:.86rem;margin-left:6px;white-space:nowrap}
-.mv-v{text-align:right;font:500 .95rem var(--body);font-variant-numeric:tabular-nums}
-.mv-b{grid-column:1 / -1;position:relative;height:14px}
-.mv-b::before{content:"";position:absolute;left:var(--zero,35.9%);top:-5px;bottom:-5px;width:1px;background:var(--line-2)}
-.mv-b i{position:absolute;top:0;height:14px;background:var(--ink-2);border-radius:0 4px 4px 0}
-.mv-b i.neg{border-radius:4px 0 0 4px}
-.mv:hover .mv-b i,.mv:focus-visible .mv-b i{background:var(--ink)}
-.reading{display:grid;gap:14px;align-content:start}
-.reading h3{font:600 1.14rem/1.3 var(--body)}
-.reading ol{margin:0;padding-left:20px;display:grid;gap:12px;color:var(--ink-2);font-size:.98rem}
-.reading ol b{color:var(--ink);font-weight:600}
-.gap h3{font-size:clamp(1.6rem,4vw,2.2rem);margin-top:56px}
-.meters{margin-top:20px;display:grid}
-.mt{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
-.mt-n{font-size:.98rem}
-.mt-n i{display:block;font-style:normal;color:var(--ink-2);font-size:.86rem}
-.mt-b{grid-column:1 / -1;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
-.mt-b i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:4px}
-.mt-v{text-align:right;font:600 1.05rem var(--body);grid-row:1;grid-column:2}
-@media(min-width:760px){.mv{grid-template-columns:minmax(0,230px) minmax(0,1fr) 64px}.mv-b{grid-column:2;grid-row:1}.mv-v{grid-column:3}.mt{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px}.mt-b{grid-column:2;grid-row:1}.mt-v{grid-column:3}}
-@media(min-width:900px){.mk-grid{grid-template-columns:1.2fr .8fr}}
-</style>
-<section class="sec" id="market" aria-labelledby="market-h">
-  <div class="wrap">
-    <h2 id="market-h"></h2>
-    <p class="lede" id="market-lede"></p>
-    <div class="tiles" id="market-tiles"></div>
-    <div class="mk-grid">
-      <figure class="card fig" style="margin:0">
-        <h3 id="moves-title"></h3>
-        <p class="sub">Percent change. Windows differ and are named on each row.</p>
-        <div style="margin-top:14px" id="moves"></div>
-        <p class="cap" id="moves-note"></p>
-      </figure>
-      <div class="reading">
-        <h3>A reading for people who run infrastructure</h3>
-        <ol id="reading"></ol>
-        <p class="src" style="margin-top:0">An interpretation, not investment advice.</p>
-      </div>
-    </div>
-    <div class="gap">
-      <h3 id="gap-title"></h3>
-      <p class="lede" id="gap-lede"></p>
-      <div class="meters" id="meters"></div>
-    </div>
-    <p class="src"><a href="#sources" data-src="g-market">Sources for this section</a></p>
   </div>
 </section>
 
@@ -317,20 +341,54 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .undated b{font-weight:600}
 .undated p{color:var(--ink-2);font-size:.95rem;margin-top:4px}
 @media(min-width:760px){.dates li{grid-template-columns:170px minmax(0,1fr) auto;align-items:baseline}.dates .what{grid-column:2;grid-row:1}.dates .left{grid-column:3;grid-row:1}}
+#rw-svg .rw-m{transform-box:fill-box;transform-origin:center;transition:filter .35s}
+#rw-svg .rw-m.off{opacity:.2}
+#rw-svg .rw-m.hot{filter:drop-shadow(0 0 5px rgba(241,239,246,.95))}
+#rw-svg .rw-m.hl .rw-d{stroke:#f1eff6;stroke-width:3.5}
+#rw-svg.pre .rw-m{opacity:0}
+#rw-svg.play .rw-m{animation:rwpop .6s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(.15s + var(--i,0)*90ms)}
+@keyframes rwpop{from{opacity:0;transform:scale(.1)}}
+#rw-svg .rw-pulse{transform-box:fill-box;transform-origin:center;opacity:0}
+.mo .live #rw-svg:not(.pre) .rw-pulse{animation:ring 2.2s ease-out infinite}
+.dates li{transition:background-color .25s}
+.dates li.hl{background:var(--surface)}
+.mo .dates li{animation:rowin .45s cubic-bezier(.2,.7,.1,1) backwards}
+@keyframes rowin{from{opacity:0;transform:translateY(8px)}}
 </style>
 <section class="sec" id="dates" aria-labelledby="dates-h">
   <div class="wrap">
     <h2 id="dates-h">Dates already on the calendar</h2>
     <p class="lede">Governments, browsers and large providers have set these. The countdowns update each day.</p>
-    <figure class="card runway" id="runway">
+    <figure class="card runway" id="runway" data-rv data-live>
       <svg id="rw-svg" role="img" aria-label="Milestones drawn in perspective in four lanes: United States, United Kingdom, European Union, and industry. The nearer a point, the sooner the date."></svg>
       <figcaption>Every upcoming milestone at its true distance from today. Nearer is sooner. The list below has the detail.</figcaption>
     </figure>
     <div class="chips" role="group" aria-label="Filter dates" id="date-chips"></div>
-    <ol class="dates" id="dates-list"></ol>
+    <ol class="dates" id="dates-list" data-rv></ol>
     <button class="btn" type="button" id="dates-more" hidden>Show all dates</button>
     <div id="undated"></div>
     <p class="src"><a href="#sources" data-src="g-dates">Sources for this section</a></p>
+  </div>
+</section>
+
+<style>
+.meters{margin-top:36px;display:grid;border-bottom:1px solid var(--line)}
+.mt{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 16px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.mt-v{font:600 clamp(1.9rem,7vw,2.5rem)/1 var(--body);font-variant-numeric:tabular-nums;grid-row:1 / span 2;align-self:start}
+.mt-n{font-size:1rem;line-height:1.35}
+.mt-n i{display:block;font-style:normal;color:var(--ink-2);font-size:.86rem;margin-top:3px}
+.mt-b{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.mt-b i{position:absolute;left:0;top:0;bottom:0;width:var(--v,0%);background:var(--ink);border-radius:5px;transform-origin:0 50%}
+.mo .mt-b i{transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.7,.1,1);transition-delay:calc(var(--i,0)*110ms)}
+.mo .meters.in .mt-b i{transform:scaleX(1)}
+@media(min-width:760px){.mt{grid-template-columns:128px minmax(0,1.15fr) minmax(0,1fr);gap:8px 32px}.mt-v{grid-row:1;align-self:center}.mt-b{grid-column:3;grid-row:1}}
+</style>
+<section class="sec" id="adoption" aria-labelledby="adoption-h">
+  <div class="wrap">
+    <h2 id="adoption-h"></h2>
+    <p class="lede" id="adoption-lede"></p>
+    <div class="meters" id="meters" data-rv></div>
+    <p class="src"><a href="#sources" data-src="g-adoption">Sources for this section</a></p>
   </div>
 </section>
 
@@ -376,12 +434,27 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .result .v{font-size:1rem}
 .result .p{color:var(--ink-2);font-size:.95rem}
 @media(min-width:900px){.check-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"stack q" "result q";gap:24px 40px}}
+.q{overflow:hidden}
+#stack-svg.tr polygon.top{transition:fill .45s}
+.mo .q.enter-f .qa{animation:qin .45s cubic-bezier(.2,.7,.1,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.mo .q.enter-b .qa{animation:qinb .45s cubic-bezier(.2,.7,.1,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes qin{from{opacity:0;transform:translateX(26px)}}
+@keyframes qinb{from{opacity:0;transform:translateX(-26px)}}
+.opt{transition:background-color .2s,border-color .2s,transform .15s}
+.opt:active{transform:scale(.985)}
+.mo .opt[aria-checked="true"] .dot{animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+.q-prog span{transform-origin:0 50%;transition:background-color .3s}
+.mo .q-prog span.new{animation:segin .5s cubic-bezier(.2,.7,.1,1)}
+@keyframes segin{from{transform:scaleX(0)}}
+.mo .slab-label.chg svg{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.mo #r-go:not([hidden]){animation:gopulse 1.6s ease-out 2}
+@keyframes gopulse{from{box-shadow:0 0 0 0 rgba(241,239,246,.55)}to{box-shadow:0 0 0 18px rgba(241,239,246,0)}}
 </style>
 <section class="sec" id="check" aria-labelledby="check-h">
   <div class="wrap">
     <h2 id="check-h">Check your infrastructure</h2>
     <p class="lede">Nine questions, about two minutes. Pick the statement closest to today. Your answers stay in this browser.</p>
-    <div class="check-grid">
+    <div class="check-grid" data-kids>
       <div class="stack-col">
         <figure id="stack" aria-label="Your infrastructure as seven layers. Each layer takes a colour and a status when you answer its question.">
           <svg id="stack-svg" aria-hidden="true"></svg>
@@ -436,8 +509,8 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .act{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid #d6d4de;margin-top:12px}
 .act+.act{margin-top:0}
 .act input{width:22px;height:22px;margin:1px 0 0;accent-color:#16151c}
-.act label{font-weight:600;line-height:1.42;display:block;cursor:pointer}
-.act input:checked+div label{text-decoration:line-through;color:#5b5967}
+.act label{font-weight:600;line-height:1.42;cursor:pointer;background:linear-gradient(#5b5967,#5b5967) no-repeat 0 56%/0 2px;transition:background-size .55s cubic-bezier(.3,.6,.2,1),color .3s}
+.act input:checked+div label{background-size:100% 2px;color:#5b5967}
 .act .done{color:#44424e;font-size:.94rem;margin-top:6px}
 .act .dl{display:inline-block;font:500 12.5px var(--mono);border:1px solid #16151c;border-radius:4px;padding:1px 6px;margin-top:8px}
 .ibm-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
@@ -449,13 +522,26 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .act details p.ib{color:#0043ce}
 .keep ul{margin:10px 0 0;padding-left:18px;font-size:.95rem;color:#44424e;display:grid;gap:6px}
 .fine{font-size:.85rem;color:#5b5967;margin-top:28px;padding-top:14px;border-top:1px solid #c9c7d2}
-@media print{.top,.hero,.sec:not(#plan),.foot,#sources-view,#tip,.exp,#copybox,#plan h2,#plan .lede{display:none!important}body{background:#fff;color:#16151c}.sec{border:0;padding:0}.wrap{max-width:none;padding:0}.sheet-wrap{margin:0}.sheet-wrap::before,.sheet-wrap::after{display:none}.sheet{box-shadow:none;padding:0;border-radius:0;background:#fff}.act{break-inside:avoid}.flag{border:1px solid #16151c;background:none;color:#16151c}}
+.sheet{color-scheme:light}
+.act .done,.act .ibm-row,.act .dl{transition:opacity .3s}
+.act input:checked+div .done,.act input:checked+div .ibm-row,.act input:checked+div .dl{opacity:.55}
+.pprog{margin-top:18px;display:grid;gap:7px;font:500 13px var(--mono);color:#44424e}
+.pbar{height:6px;border-radius:3px;background:#d6d4de;overflow:hidden}
+.pbar i{display:block;height:100%;background:#16151c;border-radius:3px;transition:width .5s cubic-bezier(.2,.7,.1,1)}
+.mo .sheet-wrap{opacity:0;transform:translateY(48px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.1,1)}
+.mo .sheet-wrap.in{opacity:1;transform:none}
+.mo .sheet-wrap::before,.mo .sheet-wrap::after{transition:inset .7s cubic-bezier(.2,.7,.1,1) .45s}
+.mo .sheet-wrap:not(.in)::before{inset:0 7px 0 7px}
+.mo .sheet-wrap:not(.in)::after{inset:0 14px 0 14px}
+.mo .sheet-wrap.live .sheet.fresh{animation:fresh .9s cubic-bezier(.2,.7,.1,1)}
+@keyframes fresh{from{opacity:.15;transform:translateY(28px)}}
+@media print{.top,.hero,.sec:not(#plan),.foot,#sources-view,#tip,.exp,#copybox,#plan h2,#plan .lede{display:none!important}body{background:#fff;color:#16151c}.sec{border:0;padding:0}.wrap{max-width:none;padding:0}.sheet-wrap{margin:0}.sheet-wrap::before,.sheet-wrap::after{display:none}.sheet{box-shadow:none;padding:0;border-radius:0;background:#fff}.act{break-inside:avoid}.flag{border:1px solid #16151c;background:none;color:#16151c}.pprog{display:none}.act input:checked+div label{text-decoration:line-through}}
 </style>
 <section class="sec" id="plan" aria-labelledby="plan-h">
   <div class="wrap">
     <h2 id="plan-h">Your plan</h2>
     <p class="lede">Every step is written so any supplier can deliver it. Blue marks where IBM has a product or service for it.</p>
-    <div class="sheet-wrap"><article class="sheet" id="sheet"></article></div>
+    <div class="sheet-wrap" data-rv data-live><article class="sheet" id="sheet"></article></div>
   </div>
 </section>
 
@@ -487,13 +573,20 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 .std dd{margin:2px 0 10px;color:var(--ink-2);font-size:.93rem}
 @media(min-width:760px){.std dl{grid-template-columns:230px minmax(0,1fr)}.std dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}.std dt{padding:10px 0}}
 @media(min-width:980px){.ibm-grid{grid-template-columns:1.5fr 1fr}.ibm-more{grid-template-columns:1fr 1fr}}
+.pf-col li{position:relative;transition:padding-left .45s cubic-bezier(.2,.7,.1,1)}
+.pf-col li::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ibm-fill);transform:scaleY(0);transform-origin:50% 0;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.pf-col li.hit{padding-left:14px}
+.pf-col li.hit::before{transform:scaleY(1)}
+.mo .sec:not(.in) .pf-col li.hit{padding-left:0}
+.mo .sec:not(.in) .pf-col li.hit::before{transform:scaleY(0)}
+.mo .sec.in .pf-col li.hit em{animation:fadein .5s .25s backwards}
 </style>
 <section class="sec" id="ibm" aria-labelledby="ibm-h">
   <div class="wrap">
     <h2 id="ibm-h">Where IBM fits</h2>
     <p class="lede">IBM works on this problem from the algorithms up. Its researchers co-developed the new standards, its platforms ship with them, and it sells software and services for the migration. These are the pieces named in the plan.</p>
     <p class="asof" id="ibm-asof"></p>
-    <div class="ibm-grid">
+    <div class="ibm-grid" data-kids>
       <div class="pf">
         <h3>Post-quantum built into IBM technology</h3>
         <p>Already in the infrastructure and software.</p>
@@ -505,7 +598,7 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
         <div class="pf-cols" id="ibm-offer"></div>
       </div>
     </div>
-    <div class="ibm-more">
+    <div class="ibm-more" data-kids>
       <div class="pf">
         <h3>IBM's own schedule</h3>
         <p id="ibm-sched-note"></p>
@@ -517,7 +610,7 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
         <ol class="starts" id="ibm-starts"></ol>
       </div>
     </div>
-    <div class="card std">
+    <div class="card std rv">
       <h3>Open standards behind every step</h3>
       <p style="color:var(--ink-2);font-size:.95rem;margin-top:6px">Ask any supplier for these by name. None of them belongs to a vendor.</p>
       <dl id="std-list"></dl>
@@ -534,15 +627,15 @@ a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit}
 </style>
 <footer class="foot">
   <div class="wrap">
-    <p>A personal project by Samet Kilictas, who works at IBM. It is unofficial and not an IBM publication. It features IBM offerings by design, and the steps themselves work with any supplier. The check is a self-assessment and does not scan anything. It is not legal, security or investment advice.</p>
+    <p>A personal project by Samet Kilictas, who works at IBM. It is unofficial and not an IBM publication. It features IBM offerings by design, and the steps themselves work with any supplier. The check is a self-assessment and does not scan anything. It is not legal or security advice.</p>
     <p><span id="foot-asof"></span> <a href="#sources" data-src="g-method">Sources and method</a></p>
   </div>
 </footer>
 </div>
 
 <style>
-#sources-view{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:none}
-#sources-view.open{display:block}
+#sources-view{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;visibility:hidden;opacity:0;transform:translateY(18px);transition:opacity .28s,transform .28s cubic-bezier(.2,.7,.1,1),visibility 0s .28s}
+#sources-view.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .sv-top{position:sticky;top:0;background:rgba(18,17,23,.94);border-bottom:1px solid var(--line);z-index:1}
 .sv-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
 .sv-top h2{font-size:1.4rem}
@@ -584,6 +677,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = !reduce && document.documentElement.classList.contains("mo");   /* the script in the head decides this */
 
 /* =====================================================================
    DATA: every fact on the page lives in this block.
@@ -630,41 +724,6 @@ const DATA = {
     ]
   },
 
-  market: {
-    title: "How markets reacted in December 2026",
-    lede: "Investors did not wait for details. Within a day of the NSA advisory, money left assets that depend on today's signatures and moved to companies that sell the fix. Prices have moved since. This section records the reaction as it happened.",
-    tiles: [
-      { v: "$200B", t: "wiped off crypto markets in one day, 3 December 2026" },
-      { v: "$16B", t: "losses realized by Bitcoin holders from 3 to 5 December 2026, a record at the time" },
-      { v: "<$42K", t: "Bitcoin's low on 5 December 2026, a level last seen in January 2024" }
-    ],
-    movesTitle: "One-day moves after the advisory of 2 December 2026",
-    moves: [
-      { n: "Zcash", w: "24 h to 4 Dec", v: 25, label: "+25%", tip: "about +25%", src: "Zcash, 24 hours to 4 December 2026. Reported by Proactive." },
-      { n: "IonQ", w: "3 Dec close", v: 20.3, label: "+20.3%", tip: "+20.3%", src: "IonQ, close on 3 December 2026. Reported by TokenPost." },
-      { n: "Rigetti Computing", w: "3 Dec close", v: 16.1, label: "+16.1%", tip: "+16.1%", src: "Rigetti Computing, close on 3 December 2026. Reported by TokenPost." },
-      { n: "Algorand", w: "24 h to 4 Dec", v: 14, label: "+14%", tip: "+14%", src: "Algorand, 24 hours to 4 December 2026. Reported by Proactive." },
-      { n: "D-Wave Quantum", w: "3 Dec close", v: 13.4, label: "+13.4%", tip: "+13.4%", src: "D-Wave Quantum, close on 3 December 2026. Reported by TokenPost." },
-      { n: "Bitcoin", w: "3 Dec intraday low", v: -14, label: "−14%", tip: "nearly −14%", src: "Bitcoin, intraday low of $51,085 on 3 December 2026. Reuters figure, reported by Factrail." }
-    ],
-    movesNote: "Tokens marketed as quantum-resistant and quantum-computing shares rose while Bitcoin fell. US spot Bitcoin funds lost $715.6 million on 3 December 2026.",
-    reading: [
-      { b: "Guidance moved the market.", t: "No break was shown. Prices reacted to missing information: no algorithm named, no date given. Your customers and auditors are in the same position, and they will ask you for dates." },
-      { b: "Keys that are hard to rotate were punished.", t: "In an enterprise those are certificates, signing keys and device firmware." },
-      { b: "Demand for the fix arrived all at once.", t: "Skilled people, hardware security modules and certificate authorities will be stretched through 2027. That favours whoever starts first." }
-    ],
-    gapTitle: "The edge has moved. The back end has not.",
-    gapLede: "Browsers and content networks switched on post-quantum key exchange for you. Servers, certificates and enterprise programmes are far behind.",
-    /* v is a share out of 100 and draws the bar; label is the figure shown. */
-    readiness: [
-      { n: "Browser connections to Cloudflare using post-quantum key exchange", src: "Cloudflare, December 2026", v: 73, label: "73%" },
-      { n: "Top one million websites that support it", src: "F5 Labs, 2026. It drops to 22% without sites hosted on Cloudflare", v: 54, label: "54%" },
-      { n: "Origin servers that support it", src: "Red Sift, August 2026", v: 11, label: "11%" },
-      { n: "Sampled websites using a hybrid post-quantum certificate", src: "Measurement study, June 2026", v: 0, label: "0%" },
-      { n: "Average enterprise readiness score, out of 100", src: "IBM Institute for Business Value index, 2025", v: 25, label: "25" }
-    ]
-  },
-
   /* who must be one of the region ids. Lanes in the perspective view exist for us, uk, eu and web. */
   regions: [
     { id: "us", name: "United States" }, { id: "uk", name: "United Kingdom" }, { id: "eu", name: "European Union" },
@@ -688,6 +747,19 @@ const DATA = {
   undated: [
     { who: "uae", tag: "UAE", title: "UAE: in force now", text: "The National Encryption Policy, approved in November 2025, requires government entities to hold approved plans for moving to post-quantum cryptography. Dubai's DESC has issued a post-quantum guideline, and Abu Dhabi announced a government readiness programme on 1 December 2026. The sources give no single completion date." }
   ],
+
+  adoption: {
+    title: "The edge has moved. The back end has not.",
+    lede: "Browsers and content networks switched on post-quantum key exchange for you. Servers, certificates and enterprise programmes are far behind.",
+    /* v is a number from 0 to 100 and draws the bar; label is the figure shown and must start with that number. */
+    readiness: [
+      { n: "Browser connections to Cloudflare using post-quantum key exchange", src: "Cloudflare, December 2026", v: 73, label: "73%" },
+      { n: "Top one million websites that support it", src: "F5 Labs, 2026. It drops to 22% without sites hosted on Cloudflare", v: 54, label: "54%" },
+      { n: "Origin servers that support it", src: "Red Sift, August 2026", v: 11, label: "11%" },
+      { n: "Sampled websites using a hybrid post-quantum certificate", src: "Measurement study, June 2026", v: 0, label: "0%" },
+      { n: "Average enterprise readiness score, out of 100", src: "IBM Institute for Business Value index, 2025", v: 25, label: "25" }
+    ]
+  },
 
   /* layers ties an item to the stack: transit, apps, identity, rest, platform, vendors, gov. */
   ibm: {
@@ -763,17 +835,6 @@ const DATA = {
       [["Global Risk Institute, Quantum Threat Timeline Report 2025", "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/"], "."],
       [["IBM announcement of 27 October 2026", "https://www.ibm.com/new/announcements/what-s-new-ibm-quantum-safe-enables-confident-post-quantum-cryptography-migration"], ", for IBM's expectation on fault-tolerant quantum computing."]
     ] },
-    { id: "g-market", title: "Markets and readiness", items: [
-      [["Proactive, via Yahoo Finance, 4 December 2026", "https://finance.yahoo.com/markets/crypto/articles/bitcoin-falls-50-000-quantum-123600191.html"], ": Bitcoin near $50,000, fund outflows, Zcash and Algorand."],
-      [["Factrail, 4 December 2026", "https://factrail.ai/articles/bitcoin-two-year-low-quantum-exposure-public-keys-december-2026"], ", citing Reuters: the $51,085 low and the $200 billion one-day loss."],
-      [["Investing.com, 5 December 2026", "https://www.investing.com/news/cryptocurrency-news/bitcoin-languishes-below-45k-as-security-fears-shake-institutional-confidence-5068655"], ": Bitcoin below $42,000."],
-      [["Crypto Briefing, 8 December 2026", "https://cryptobriefing.com/bitcoin-holders-16-billion-loss-quantum/"], ": $16 billion in realized losses."],
-      [["TokenPost, 4 December 2026", "https://www.tokenpost.com/news/regulation/68754"], ": IonQ, Rigetti and D-Wave closes."],
-      [["F5 Labs, 2026 State of Post-Quantum Cryptography on the web", "https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web"], "."],
-      [["Red Sift, Post-quantum key establishment, ten years later, August 2026", "https://redsift.com/blog/post-quantum-key-establishment-ten-years-later"], "."],
-      [["Measurement Study of Post-Quantum Readiness of Internet: 2026", "https://arxiv.org/html/2606.16473v1"], "."],
-      [["IBM on its Quantum-Safe Readiness Index", "https://www.ibm.com/think/insights/leading-charge-quantum-safe-cybersecurity"], ": an average of 25 in 2025."]
-    ] },
     { id: "g-dates", title: "Dates", items: [
       [["Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks, 22 June 2026", "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"], "."],
       [["NIST IR 8547, final", "https://csrc.nist.gov/pubs/ir/8547/final"], ": deprecation after 2030 and disallowance after 2035."],
@@ -782,6 +843,13 @@ const DATA = {
       [["UAE National Encryption Policy", "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/cyber-activities/National-Encryption-Policy"], ", and ", ["its approval as reported by WAM", "https://www.wam.ae/en/article/15w563h-uae-announces-approval-national-encryption-policy"], ". Abu Dhabi's programme: ", ["The National, 3 December 2026", "https://thenationalnews.com/future/technology/2026/12/03/quantum-encryption-qday-uae-abu-dhabi-lattice"], "."],
       [["G7 Cyber Expert Group roadmap for the financial sector, January 2026", "https://www.gov.uk/government/publications/advancing-a-coordinated-roadmap-for-the-transition-to-post-quantum-cryptography-in-the-financial-sector"], "."],
       [["Google on its 2029 migration timeline, 25 March 2026", "https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/"], ". CNSA 2.0 and Chrome dates as in the first group."]
+    ] },
+    { id: "g-adoption", title: "Adoption", items: [
+      [["Cloudflare, 3 December 2026", "https://blog.cloudflare.com/project-quantum-leap/"], ": the share of browser connections that use post-quantum key exchange."],
+      [["F5 Labs, 2026 State of Post-Quantum Cryptography on the web", "https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web"], "."],
+      [["Red Sift, Post-quantum key establishment, ten years later, August 2026", "https://redsift.com/blog/post-quantum-key-establishment-ten-years-later"], "."],
+      [["Measurement Study of Post-Quantum Readiness of Internet: 2026", "https://arxiv.org/html/2606.16473v1"], "."],
+      [["IBM on its Quantum-Safe Readiness Index", "https://www.ibm.com/think/insights/leading-charge-quantum-safe-cybersecurity"], ": an average of 25 in 2025."]
     ] },
     { id: "g-ibm", title: "IBM", items: [
       [["IBM Advances Post-Quantum Protections for Clients, 1 December 2026", "https://newsroom.ibm.com/blog-ibm-advances-post-quantum-protections-for-clients"], ": the three waves, the 2029 target, platforms and storage."],
@@ -1137,27 +1205,41 @@ function initLattice() {
   }
   const E = [];
   idx.forEach((a, key) => { const q = key.split(",").map(Number); const b = idx.get((q[0] + 1) + "," + q[1] + "," + q[2]); if (b != null) E.push([a, b]); const c = idx.get(q[0] + "," + (q[1] + 1) + "," + q[2]); if (c != null) E.push([a, c]); });
-  const S = new Float32Array(P.length * 4);
-  let W = 0, H = 0, on = false, raf = 0;
+  const S = new Float32Array(P.length * 4), M = [0, 0, 0];
+  let W = 0, H = 0, CH = 0, on = false, raf = 0, t0 = 0;
+  let px = 0, py = 0, tx = 0, ty = 0;   /* pointer position over the hero from -1 to 1: eased value and target */
+  let near = -1, nearT = 0;             /* the lattice point nearest to the marker, and when it last changed */
+  const rip = [];                       /* ripples started by a click or a tap */
   function size() {
     const r = hero.getBoundingClientRect(); W = r.width; H = r.height;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    /* On narrow screens the lattice fills only the top of the hero, so the canvas stops just below it. */
+    CH = W >= 820 ? H : Math.min(H, Math.min(H * 0.34, 250) + Math.min(W * 0.115, 54) * R * 1.7 + 24);
+    cv.style.height = CH + "px";
+    cv.width = Math.round(W * dpr); cv.height = Math.round(CH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); frame(performance.now());
   }
   function frame(t) {
+    if (!t0) t0 = t;
+    const ik = reduce ? 1 : 1 - Math.pow(1 - Math.min(1, (t - t0) / 1700), 3);   /* the lattice settles into place over the first 1.7 seconds */
+    px += (tx - px) * 0.06; py += (ty - py) * 0.06;
     const wide = W >= 820;
     const cx = W * (wide ? 0.73 : 0.7), cy = wide ? H * 0.5 : Math.min(H * 0.34, 250);
-    const sc = wide ? Math.min(W * 0.072, H * 0.105, 90) : Math.min(W * 0.115, 54);
-    const yaw = 0.55 + (reduce ? 0 : t * 0.00006) + window.scrollY * 0.0012, pitch = 0.42, f = 11;
+    const sc = (wide ? Math.min(W * 0.072, H * 0.105, 90) : Math.min(W * 0.115, 54)) * (0.8 + 0.2 * ik);
+    const yaw = 0.55 + (reduce ? 0 : t * 0.00006) + window.scrollY * 0.0012 + px * 0.3, pitch = 0.42 + py * 0.14, f = 11;
     const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const sweep = reduce ? 99 : ((t * 0.00013) % 1) * 15 - 7.5;
-    ctx.clearRect(0, 0, W, H);
+    const sweep = reduce ? 99 : ((t * 0.00013) % 1) * 15 - 7.5, spread = 1 + (1 - ik) * 0.8;
+    const proj = (a, b, c, out, o) => {
+      const x = a * cyw - c * syw, z = a * syw + c * cyw, y = b * cp - z * sp, z2 = b * sp + z * cp, k = f / (f - z2);
+      out[o] = cx + sc * x * k; out[o + 1] = cy - sc * y * k; out[o + 2] = clamp((z2 + R) / (2 * R), 0, 1); return x;
+    };
+    while (rip.length && t - rip[0].t > 1900) rip.shift();
+    ctx.clearRect(0, 0, W, CH); ctx.globalAlpha = ik;
     for (let n = 0; n < P.length; n++) {
-      const p = P[n], x = p[0] * cyw - p[2] * syw, z = p[0] * syw + p[2] * cyw;
-      const y = p[1] * cp - z * sp, z2 = p[1] * sp + z * cp, k = f / (f - z2);
-      S[n * 4] = cx + sc * x * k; S[n * 4 + 1] = cy - sc * y * k; S[n * 4 + 2] = (z2 + R) / (2 * R);
-      const dx = x - sweep; S[n * 4 + 3] = Math.exp(-dx * dx / 0.7);
+      const p = P[n], dx = proj(p[0] * spread, p[1] * spread, p[2] * spread, S, n * 4) - sweep;
+      let g = Math.exp(-dx * dx / 0.7);
+      for (let r = 0; r < rip.length; r++) { const age = t - rip[r].t, d = Math.hypot(S[n * 4] - rip[r].x, S[n * 4 + 1] - rip[r].y) - age * 0.42; g += 1.4 * Math.exp(-d * d / 1100) * Math.max(0, 1 - age / 1900); }
+      S[n * 4 + 3] = Math.min(1.5, g);
     }
     const buckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
     for (let e = 0; e < E.length; e++) {
@@ -1167,14 +1249,36 @@ function initLattice() {
     }
     ctx.lineWidth = 1;
     [0.035, 0.08, 0.15, 0.26].forEach((al, i) => { ctx.strokeStyle = "rgba(241,239,246," + al + ")"; ctx.stroke(buckets[i]); });
+    const dots = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
     for (let n = 0; n < P.length; n++) {
-      const d = S[n * 4 + 2], g = S[n * 4 + 3];
-      ctx.fillStyle = "rgba(241,239,246," + Math.min(1, 0.08 + d * d * 0.8 + g * 0.55).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(S[n * 4], S[n * 4 + 1], 0.7 + d * 2.1 + g * 1.3, 0, 6.2832); ctx.fill();
+      const d = S[n * 4 + 2], g = S[n * 4 + 3], x = S[n * 4], y = S[n * 4 + 1], r = 0.7 + d * 2.1 + g * 1.3;
+      const path = dots[Math.min(7, Math.floor(Math.min(1, 0.08 + d * d * 0.8 + g * 0.55) * 8))];
+      path.moveTo(x + r, y); path.arc(x, y, r, 0, 6.2832);
     }
+    dots.forEach((path, i) => { ctx.fillStyle = "rgba(241,239,246," + ((i + 0.6) / 8).toFixed(3) + ")"; ctx.fill(path); });
+    /* The marker drifts through the lattice. The lattice point nearest to it is ringed and joined to it. */
+    const mt = reduce ? 1950 : t, q0 = 2.3 * Math.sin(mt * 0.00031), q1 = 1.7 * Math.sin(mt * 0.00023 + 1.3), q2 = 1.9 * Math.cos(mt * 0.00027);
+    let best = 0, bd = 1e9;
+    for (let n = 0; n < P.length; n++) { const a = P[n][0] - q0, b = P[n][1] - q1, c = P[n][2] - q2, d2 = a * a + b * b + c * c; if (d2 < bd) { bd = d2; best = n; } }
+    if (best !== near) { near = best; nearT = t; }
+    proj(q0 * spread, q1 * spread, q2 * spread, M, 0);
+    const nx = S[near * 4], ny = S[near * 4 + 1], flash = reduce ? 0 : Math.max(0, 1 - (t - nearT) / 520);
+    ctx.strokeStyle = "rgba(241,239,246,.9)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(M[0], M[1]); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.beginPath(); ctx.arc(nx, ny, 6 + flash * 8, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = "#f1eff6"; ctx.beginPath(); ctx.arc(nx, ny, 2.8, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(M[0] - 6, M[1]); ctx.lineTo(M[0] + 6, M[1]); ctx.moveTo(M[0], M[1] - 6); ctx.lineTo(M[0], M[1] + 6); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
   function loop(t) { frame(t); raf = on ? requestAnimationFrame(loop) : 0; }
   function setOn(v) { if (reduce) { frame(0); return; } if (v && !on) { on = true; raf = requestAnimationFrame(loop); } else if (!v) { on = false; } }
+  if (!reduce) {
+    hero.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = hero.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); });
+    hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; });
+        /* Phones that report their tilt without a permission prompt lean the lattice with the device. Nothing is ever asked of the reader. */
+    window.addEventListener("deviceorientation", e => { if (e.gamma == null || e.beta == null || !on) return; tx = clamp(e.gamma / 28, -1, 1); ty = clamp((e.beta - 45) / 28, -1, 1); }, { passive: true });
+        hero.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("a,button")) return; const r = hero.getBoundingClientRect(); rip.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }); if (rip.length > 4) rip.shift(); });
+  }
   if ("IntersectionObserver" in window) new IntersectionObserver(es => setOn(es[0].isIntersecting && !document.hidden)).observe(hero); else setOn(true);
   document.addEventListener("visibilitychange", () => { if (document.hidden) setOn(false); else { const r = hero.getBoundingClientRect(); setOn(r.bottom > 0 && r.top < window.innerHeight); } });
   if ("ResizeObserver" in window) new ResizeObserver(size).observe(hero); else window.addEventListener("resize", size);
@@ -1182,8 +1286,45 @@ function initLattice() {
   size();
 }
 
+/* ---------- hero: live countdown to the next date ---------- */
+function initCountdown() {
+  const box = $("#nextup"), clock = $("#nx-clock"), title = $("#nx-title"); if (!box || !clock) return;
+  let next = null, digits = [], sig = "", timer = 0, active = true;
+  function pick() {
+    const now = Date.now();
+    next = DATA.dates.map(x => ({ x, at: new Date(x.d + "T00:00:00").getTime() })).filter(o => o.at > now).sort((a, b) => a.at - b.at)[0] || null;
+    box.hidden = !next; sig = ""; if (!next) return;
+    title.textContent = ""; title.append(h("b", {}, next.x.when), " " + next.x.title);
+    const days = Math.ceil((next.at - now) / 864e5);
+    box.setAttribute("aria-label", "Next deadline: " + next.x.when + ", " + next.x.title + ". In " + days + (days === 1 ? " day" : " days") + ". Go to all dates.");
+  }
+  function draw() {
+    if (next && next.at <= Date.now()) pick();
+    if (!next) return;
+    const s = Math.max(0, Math.floor((next.at - Date.now()) / 1000)), p2 = n => String(n).padStart(2, "0");
+    const groups = [[String(Math.floor(s / 86400)), "d"], [p2(Math.floor(s % 86400 / 3600)), "h"], [p2(Math.floor(s % 3600 / 60)), "m"]];
+    if (!reduce) groups.push([p2(s % 60), "s"]);
+    const shape = groups.map(g => g[0].length).join("-"), all = groups.map(g => g[0]).join("");
+    if (shape !== sig) {
+      sig = shape; clock.textContent = ""; digits = [];
+      groups.forEach(g => { for (let i = 0; i < g[0].length; i++) { const c = h("span", { class: "dg" }, h("i")); clock.append(c); digits.push(c); } clock.append(h("span", { class: "u" }, g[1])); });
+    }
+    digits.forEach((c, i) => {
+      const cur = c.lastElementChild; if (cur.textContent === all[i]) return;
+      if (!motion || !cur.textContent) { cur.textContent = all[i]; return; }
+      cur.className = "out"; c.append(h("i", { class: "in" }, all[i])); setTimeout(() => cur.remove(), 360);
+    });
+  }
+  function tick() { clearTimeout(timer); if (!active || document.hidden) return; draw(); timer = setTimeout(tick, reduce ? 15000 : 1006 - (Date.now() % 1000)); }
+  pick(); draw();
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { active = es[0].isIntersecting; tick(); }).observe(box.parentElement);
+  document.addEventListener("visibilitychange", tick);
+  tick();
+}
+
 /* ---------- chart: qubit estimates ---------- */
-function drawQubits() {
+let qPlayed = !motion;
+function drawQubits(play) {
   const box = $("#qchart"), svg = $("#qsvg"); if (!box) return;
   const P = DATA.risk.estimates, B = DATA.risk.built;
   const W = Math.max(280, box.clientWidth), H = W < 520 ? 320 : 360;
@@ -1201,20 +1342,30 @@ function drawQubits() {
   svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "#4b485a", "stroke-width": 1 }));
   for (let yr = Math.ceil(x0 / 4) * 4; yr <= x1; yr += 4) { const tx = svgEl("text", { x: X(yr), y: H - m.b + 18, "text-anchor": "middle", class: "ax" }); tx.textContent = yr; svg.append(tx); }
   const bt = Y(B.high), bb = Y(B.low);
-  svg.append(svgEl("rect", { x: m.l, y: bt, width: W - m.l - m.r, height: bb - bt, fill: "rgba(241,239,246,.09)" }));
-  const bl = svgEl("text", { x: m.l + 8, y: (bt + bb) / 2 + 4, class: "ax" }); bl.textContent = W < 420 ? B.short : B.label; svg.append(bl);
-  svg.append(svgEl("path", { d: P.map((p, i) => (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "), fill: "none", stroke: "#b1aec0", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  svg.append(svgEl("rect", { x: m.l, y: bt, width: W - m.l - m.r, height: bb - bt, fill: "rgba(241,239,246,.09)", class: "q-band" }));
+  const bl = svgEl("text", { x: m.l + 8, y: (bt + bb) / 2 + 4, class: "ax q-band" }); bl.textContent = W < 420 ? B.short : B.label; svg.append(bl);
+  const pts = P.map(p => [X(p.x), Y(p.v)]);
+  const line = svgEl("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "), fill: "none", stroke: "#b1aec0", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", class: "q-line" });
+  svg.append(line);
+  /* The line draws at a steady pace. Each point appears when the line reaches it. */
+  let len = 0; const at = pts.map((p, i) => { if (i) len += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); return len; });
+  line.style.setProperty("--len", (len + 2).toFixed(1));
+  const lp = pts[pts.length - 1];
+  svg.append(svgEl("circle", { cx: lp[0].toFixed(1), cy: lp[1].toFixed(1), r: 6.5, fill: "none", stroke: "#f1eff6", "stroke-width": 1.5, class: "q-pulse" }));
   P.forEach((p, i) => {
-    const cx = X(p.x), cy = Y(p.v), last = i === P.length - 1;
-    svg.append(svgEl("circle", { cx, cy, r: last ? 6.5 : 5, fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2 }));
-    const tx = svgEl("text", p.pos === "ar" ? { x: cx + 9, y: cy - 10, "text-anchor": "start", class: "pl" } : { x: cx - 9, y: cy + 17, "text-anchor": "end", class: "pl" });
-    tx.textContent = p.label; svg.append(tx);
+    const cx = pts[i][0], cy = pts[i][1], last = i === P.length - 1, d = (len ? at[i] / len * 1.6 : 0).toFixed(2) + "s";
+    const c = svgEl("circle", { cx, cy, r: last ? 6.5 : 5, fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2, class: "q-pt" }); c.style.setProperty("--d", d); svg.append(c);
+    const tx = svgEl("text", p.pos === "ar" ? { x: cx + 9, y: cy - 10, "text-anchor": "start", class: "pl q-lb" } : { x: cx - 9, y: cy + 17, "text-anchor": "end", class: "pl q-lb" });
+    tx.style.setProperty("--d", d); tx.textContent = p.label; svg.append(tx);
   });
-  P.forEach(p => {
-    const hit = svgEl("circle", { cx: X(p.x), cy: Y(p.v), r: 14, class: "hit", tabindex: "0", role: "img", "aria-label": p.label + ". " + p.note });
+  P.forEach((p, i) => {
+    const hit = svgEl("circle", { cx: pts[i][0], cy: pts[i][1], r: 14, class: "hit", tabindex: "0", role: "img", "aria-label": p.label + ". " + p.note });
     hit.dataset.tipV = p.label; hit.dataset.tipL = p.note; svg.append(hit);
   });
   bindTips(svg);
+  if (play) qPlayed = true;
+  svg.setAttribute("class", play ? "play" : qPlayed ? "" : "pre");
+  if (play) setTimeout(() => svg.classList.remove("play"), 2700);
 }
 
 /* ---------- Mosca ---------- */
@@ -1244,17 +1395,19 @@ function initMosca() {
 /* ---------- dates ---------- */
 function initDates() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const list = $("#dates-list"), chips = $("#date-chips"), und = $("#undated"), moreBtn = $("#dates-more");
+  const list = $("#dates-list"), chips = $("#date-chips"), und = $("#undated"), moreBtn = $("#dates-more"), fig = $("#runway");
   const span = n => n < 120 ? n + (n === 1 ? " day" : " days") : n < 730 ? Math.round(n / 30.44) + " months" : (n / 365.25).toFixed(1) + " years";
   let up = 0;
-  DATA.dates.forEach(x => {
+  DATA.dates.forEach((x, k) => {
     const days = Math.round((new Date(x.d + "T00:00:00") - today) / 864e5), past = days < 0;
-    const li = h("li", { "data-d": x.d, "data-who": x.who },
+    const li = h("li", { "data-d": x.d, "data-who": x.who, "data-k": k },
       h("span", { class: "when" }, x.when),
       h("span", { class: "what" }, h("b", {}, x.title), h("span", { class: "tag" }, x.tag), h("span", {}, past && x.after ? x.after : x.text)),
       h("span", { class: "left" }, past ? "passed " + span(-days) + " ago" : days === 0 ? "today" : "in " + span(days)));
     if (past) li.classList.add("past", "more");
-    else { if (up < 3) li.classList.add("next"); if (up >= 5) li.classList.add("more"); up++; }
+    else { if (up < 3) { li.classList.add("next"); if (days > 0 && days < 120) li._days = days; } if (up >= 5) li.classList.add("more"); up++; }
+    /* Pointing at a row marks its point in the perspective view. */
+    li.addEventListener("pointerenter", () => rwMark(k, true)); li.addEventListener("pointerleave", () => rwMark(k, false));
     list.append(li);
   });
   [{ id: "all", name: "All" }].concat(DATA.regions).forEach((r, i) => chips.append(h("button", { class: "chip", type: "button", "data-f": r.id, "aria-pressed": String(i === 0) }, r.name)));
@@ -1268,12 +1421,17 @@ function initDates() {
     $$(".undated", und).forEach(d => { d.hidden = !(f === "all" || d.dataset.who === f); });
     rwFilter = f; drawRunway();
   }));
+  list._in = anim => { if (anim) $$("li.next", list).forEach(li => { if (li._days) countTo($(".left", li), li._days, n => "in " + n + (n === 1 ? " day" : " days"), 900); }); };
+  fig._in = anim => { if (anim) drawRunway(true); };
+  if (motion) new IntersectionObserver(es => { rw.vis = es[0].isIntersecting; if (rw.vis && !rw.raf) rw.raf = requestAnimationFrame(rwLoop); }, { rootMargin: "40px 0px" }).observe(fig);
   drawRunway();
 }
 
 /* ---------- dates in perspective ---------- */
-let rwFilter = "all";
-function drawRunway() {
+let rwFilter = "all", rwPlayed = !motion;
+const rw = { marks: [], sweep: null, geo: null, raf: 0, vis: false };
+function rwMark(k, on) { const m = rw.marks.find(o => o.k === k); if (m) m.g.classList.toggle("hl", on); }
+function drawRunway(play) {
   const box = $("#runway"), svg = $("#rw-svg"); if (!box || !svg) return;
   const W = Math.max(260, svg.clientWidth || box.clientWidth - 18), wide = W >= 640;
   const H = wide ? 340 : 280, yh = 30, G = H - yh - 40, cx = W / 2, half = Math.min(W * 0.35, 320), far = 10.4;
@@ -1293,18 +1451,43 @@ function drawRunway() {
   text(cx + half + 8, yh + G + 4, "today", "start", 12);
   const lanes = { us: [-0.75, "US"], uk: [-0.25, "UK"], eu: [0.25, "EU"], web: [0.75, "Industry"] };
   Object.keys(lanes).forEach(k => text(cx + lanes[k][0] * half, yh + G + 24, lanes[k][1], "middle", 12, rwFilter === "all" || rwFilter === k ? 1 : 0.35));
-  const hits = [];
+  /* A faint line that travels from the horizon to today. The loop below moves it. */
+  const sweep = svgEl("line", { stroke: "#f1eff6", "stroke-width": 1.5, opacity: 0 }); svg.append(sweep);
+  const marks = [], hits = [];
   $$("#dates-list li").forEach(li => {
     const t = tOf(new Date(li.dataset.d + "T00:00:00")), ln = lanes[li.dataset.who]; if (!ln || t < 0) return;
     const x = cx + ln[0] * half * S(t), y = Y(t), r = clamp(9 * S(t) + 1.5, 3.5, 9), on = rwFilter === "all" || rwFilter === li.dataset.who;
-    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2, opacity: on ? 1 : 0.2 }));
+    const g = svgEl("g", { class: on ? "rw-m" : "rw-m off" });
+    g.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: "#f1eff6", stroke: "#1a1921", "stroke-width": 2, class: "rw-d" }));
+    svg.append(g); marks.push({ g, t, x, y, r, on, k: +li.dataset.k, hot: false });
     const hit = svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: Math.max(13, r + 6).toFixed(1), class: "hit", tabindex: "0", role: "img" });
     const title = $(".what b", li).textContent, when = $(".when", li).textContent, left = $(".left", li).textContent;
     hit.setAttribute("aria-label", when + ": " + title + ", " + left);
     hit.dataset.tipV = when; hit.dataset.tipL = title + ". " + cap(left) + ".";
+    const mark = v => li.classList.toggle("hl", v);
+    hit.addEventListener("pointerenter", () => mark(true)); hit.addEventListener("pointerleave", () => mark(false));
+    hit.addEventListener("focus", () => mark(true)); hit.addEventListener("blur", () => mark(false));
     hits.push(hit);
   });
+  const byTime = marks.slice().sort((a, b) => a.t - b.t);
+  byTime.forEach((m, i) => m.g.style.setProperty("--i", i));
+  const first = byTime.find(m => m.on);
+  if (first) first.g.insertBefore(svgEl("circle", { cx: first.x.toFixed(1), cy: first.y.toFixed(1), r: first.r.toFixed(1), fill: "none", stroke: "#f1eff6", "stroke-width": 1.5, class: "rw-pulse" }), first.g.firstChild);
   hits.forEach(c => svg.append(c)); bindTips(svg);
+  if (play) rwPlayed = true;
+  svg.setAttribute("class", play ? "play" : rwPlayed ? "" : "pre");
+  if (play) setTimeout(() => svg.classList.remove("play"), 2400);
+  rw.marks = marks; rw.sweep = sweep; rw.geo = { cx, half, yh, G, far, dep };
+}
+function rwLoop(t) {
+  rw.raf = 0; if (!rw.vis || !rw.geo || !rw.sweep) return;
+  const g = rw.geo, k = (t % 7000) / 7000, run = Math.min(1, k / 0.72), going = k < 0.72 && rwPlayed;
+  const tt = g.far * Math.pow(1 - run, 2.2), d = g.dep(tt), yy = g.yh + g.G / d, hw = g.half / d;
+  rw.sweep.setAttribute("x1", (g.cx - hw).toFixed(1)); rw.sweep.setAttribute("x2", (g.cx + hw).toFixed(1));
+  rw.sweep.setAttribute("y1", yy.toFixed(1)); rw.sweep.setAttribute("y2", yy.toFixed(1));
+  rw.sweep.setAttribute("opacity", going ? (0.5 * Math.min(1, run / 0.12, (1 - run) / 0.12)).toFixed(2) : "0");
+  rw.marks.forEach(m => { const hot = going && m.on && Math.abs(m.t - tt) < 0.1 + 0.07 * m.t; if (hot !== m.hot) { m.hot = hot; m.g.classList.toggle("hot", hot); } });
+  rw.raf = requestAnimationFrame(rwLoop);
 }
 
 /* ---------- the 3D stack ---------- */
@@ -1327,12 +1510,12 @@ function initStack() {
   let W = 0, H = 0, s = 60, gap = 50, cx = 0, y0 = 0, th = 12, labelX = 0, mobile = false;
   let yaw = Math.PI / 4, yawBase = Math.PI / 4, swayT0 = performance.now(), drag = null;
   let ex = 1, exT0 = 0, exploded = false, spinT0 = 0, spinFrom = 0;
-  let sel = null, vis = false, raf = 0;
-  const lift = {}, parts = {};
+  let sel = null, vis = false, raf = 0, vel = 0, lastT = 0;
+  const lift = {}, parts = {}, bump = {}, prevLv = {};
   const leaders = svgEl("g"); svg.append(leaders);
   order.slice().reverse().forEach(id => {
     const g = svgEl("g", { class: "slab", "data-id": id });
-    const fa = svgEl("polygon"), fb = svgEl("polygon"), top = svgEl("polygon");
+    const fa = svgEl("polygon"), fb = svgEl("polygon"), top = svgEl("polygon", { class: "top" });
     const ic = svgEl("path", { fill: "none", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" });
     g.append(fa, fb, top, ic); svg.append(g);
     const ld = svgEl("line", { stroke: "#4b485a", "stroke-width": "1" }); leaders.append(ld);
@@ -1388,10 +1571,20 @@ function initStack() {
     });
   }
   function loop(t) {
+    const dt = Math.min(50, t - (lastT || t)); lastT = t;
     if (exT0) { const k = Math.min(1, (t - exT0) / 900); ex = 0.4 + 0.6 * (1 - Math.pow(1 - k, 3)); if (k >= 1) { exT0 = 0; ex = 1; } }
     if (spinT0) { const k = Math.min(1, (t - spinT0) / 1400); yaw = spinFrom + (1 - Math.pow(1 - k, 3)) * Math.PI * 2; if (k >= 1) { spinT0 = 0; yaw = yawBase = spinFrom; swayT0 = t; } }
-    else if (!drag) yaw = yawBase + 0.16 * Math.sin((t - swayT0) * 0.0005);
-    order.forEach(id => { const tg = sel === id ? 9 : 0; lift[id] += (tg - lift[id]) * 0.18; });
+    else if (!drag) {
+      /* After a drag the stack keeps turning and slows down. Then it goes back to a gentle sway. */
+      if (Math.abs(vel) > 0.00005) { yaw += vel * dt; vel *= Math.pow(0.994, dt); yawBase = yaw; swayT0 = t; }
+      else { vel = 0; yaw = yawBase + 0.16 * Math.sin((t - swayT0) * 0.0005); }
+    }
+    order.forEach(id => {
+      /* The selected layer floats. A layer hops once when its answer changes. */
+      let tg = sel === id ? 9 + 1.6 * Math.sin(t * 0.0035) : 0;
+      const b0 = bump[id]; if (b0) { const k = (t - b0) / 520; if (k >= 1) bump[id] = 0; else if (k > 0) tg += 15 * Math.sin(Math.PI * k); }
+      lift[id] += (tg - lift[id]) * 0.18;
+    });
     render();
     raf = vis ? requestAnimationFrame(loop) : 0;
   }
@@ -1407,6 +1600,7 @@ function initStack() {
       lb.innerHTML = glyph(lv, 16) + "<b>" + esc(mobile ? LBY[id].m : LBY[id].name) + "</b><i>" + st + "</i>";
       lb.setAttribute("aria-label", LBY[id].name + ": " + st + ". Select to answer or change.");
       lb.classList.toggle("sel", sel === id);
+      lb.classList.toggle("chg", id in prevLv && prevLv[id] !== lv); prevLv[id] = lv;
     });
   }
   function select(id, jump) {
@@ -1416,43 +1610,50 @@ function initStack() {
   }
   svg.addEventListener("pointerdown", e => {
     const g = e.target.closest ? e.target.closest(".slab") : null;
-    drag = { x: e.clientX, yaw, moved: false, id: g ? g.dataset.id : null }; spinT0 = 0;
+    drag = { x: e.clientX, yaw, moved: false, id: g ? g.dataset.id : null, t: performance.now(), v: 0 }; spinT0 = 0; vel = 0;
     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
   svg.addEventListener("pointermove", e => {
     if (!drag) return; const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    if (drag.moved) { yaw = drag.yaw + dx * 0.011; if (reduce) render(); }
+    if (drag.moved) { const now = performance.now(), ny = drag.yaw + dx * 0.011; drag.v = 0.6 * drag.v + 0.4 * (ny - yaw) / Math.max(4, now - drag.t); drag.t = now; yaw = ny; if (reduce) render(); }
   });
-  const end = e => { if (!drag) return; const d = drag; drag = null; yawBase = yaw; swayT0 = performance.now(); if (!d.moved && d.id && e.type === "pointerup") select(d.id, true); };
+  const end = e => { if (!drag) return; const d = drag; drag = null; yawBase = yaw; swayT0 = performance.now(); if (d.moved && !reduce && performance.now() - d.t < 90) vel = clamp(d.v, -0.009, 0.009); if (!d.moved && d.id && e.type === "pointerup") select(d.id, true); };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
   if ("IntersectionObserver" in window) new IntersectionObserver(es => setVis(es[0].isIntersecting), { threshold: 0.15 }).observe(fig); else setVis(true);
   if ("ResizeObserver" in window) new ResizeObserver(layout).observe(fig); else window.addEventListener("resize", layout);
   updateLabels(); layout();
+  setTimeout(() => svg.classList.add("tr"), 80);   /* colour changes fade only after the first draw */
   return {
     update() { updateLabels(); if (reduce || !raf) render(); },
     select,
-    celebrate() { if (reduce) return; spinFrom = yawBase; spinT0 = performance.now(); if (!raf && vis) raf = requestAnimationFrame(loop); }
+    pulse(id) { if (reduce || !(id in lift)) return; bump[id] = performance.now(); if (!raf && vis) raf = requestAnimationFrame(loop); },
+    celebrate() { if (reduce) return; const now = performance.now(); spinFrom = yawBase; spinT0 = now; vel = 0; order.forEach((id, i) => { bump[id] = now + 500 + i * 90; }); if (!raf && vis) raf = requestAnimationFrame(loop); }
   };
 }
 
 /* ---------- questions ---------- */
-let advT = 0;
+let advT = 0, qDir = 0, qNew = -1;
 function goTo(i, scroll) {
   if (i < 0) return; clearTimeout(advT);
-  state.step = clamp(i, 0, NQ - 1); save(); renderQ(); syncSel();
+  const to = clamp(i, 0, NQ - 1); qDir = to > state.step ? 1 : to < state.step ? -1 : 0;
+  state.step = to; save(); renderQ(); syncSel();
   if (scroll && window.innerWidth < 900) $("#qcard").scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 }
 function syncSel() { const q = QUESTIONS[state.step]; if (stack) stack.select(q.layer ? q.id : null, false); }
 function renderQ() {
   const i = state.step, q = QUESTIONS[i], a = state.a, card = $("#qcard");
   card.textContent = "";
+  /* A question slides in from the side it comes from. Re-drawing the same question does not animate. */
+  card.classList.toggle("enter-f", qDir > 0); card.classList.toggle("enter-b", qDir < 0); qDir = 0;
   const prog = h("div", { class: "q-prog", "aria-hidden": "true" });
-  QUESTIONS.forEach((qq, j) => { const sp = h("span"); if (a[qq.id] != null) { sp.className = "done"; if (qq.layer) sp.style.background = ST[a[qq.id]].c; } if (j === i) sp.classList.add("cur"); prog.append(sp); });
+  QUESTIONS.forEach((qq, j) => { const sp = h("span"); if (a[qq.id] != null) { sp.className = "done"; if (qq.layer) sp.style.background = ST[a[qq.id]].c; if (j === qNew) sp.classList.add("new"); } if (j === i) sp.classList.add("cur"); prog.append(sp); });
+  qNew = -1;
   const opts = h("div", { class: "opts", role: "radiogroup", "aria-labelledby": "q-title" });
   q.opts.forEach((o, k) => {
     const v = q.layer ? k : o.v;
-    const b = h("button", { type: "button", class: "opt", role: "radio", "aria-checked": String(a[q.id] === v), id: "opt-" + q.id + "-" + k }, h("span", { class: "dot" }), h("span", {}, q.layer ? o : o.t));
+    const b = h("button", { type: "button", class: "opt qa", role: "radio", "aria-checked": String(a[q.id] === v), id: "opt-" + q.id + "-" + k }, h("span", { class: "dot" }), h("span", {}, q.layer ? o : o.t));
+    b.style.setProperty("--i", k + 3);
     b.addEventListener("click", () => answer(q.id, v)); opts.append(b);
   });
   const back = h("button", { type: "button", class: "btn", id: "q-back" }, "Back");
@@ -1463,18 +1664,20 @@ function renderQ() {
   else if (done) next = h("a", { class: "btn solid", href: "#plan", id: "q-next" }, "See my plan");
   else next = h("button", { type: "button", class: "btn", id: "q-next", disabled: "" }, a[q.id] == null ? "Answer to finish" : "Answer the skipped questions");
   const reset = h("button", { type: "button", class: "link", id: "q-reset" }, "Start over");
-  reset.addEventListener("click", () => { state = { a: {}, step: 0, done: {} }; save(); renderQ(); syncSel(); stack.update(); renderResult(); renderPlan(); updateIbm(); });
-  card.append(prog, h("p", { class: "q-count" }, "Question " + (i + 1) + " of " + NQ), h("h3", { id: "q-title", tabindex: "-1" }, q.title), h("p", { class: "help" }, q.help), opts, h("div", { class: "q-nav" }, back, next));
+  reset.addEventListener("click", () => { state = { a: {}, step: 0, done: {} }; save(); qDir = -1; renderQ(); syncSel(); stack.update(); renderResult(); renderPlan(); updateIbm(); });
+  const title = h("h3", { id: "q-title", tabindex: "-1", class: "qa" }, q.title), help = h("p", { class: "help qa" }, q.help), nav = h("div", { class: "q-nav qa" }, back, next);
+  title.style.setProperty("--i", 1); help.style.setProperty("--i", 2); nav.style.setProperty("--i", q.opts.length + 3);
+  card.append(prog, h("p", { class: "q-count qa" }, "Question " + (i + 1) + " of " + NQ), title, help, opts, nav);
   if (answered(a) > 0) card.append(h("p", { style: "margin-top:14px" }, reset));
 }
 function answer(id, v) {
   const was = complete(state.a);
-  state.a[id] = v; save();
-  stack.update(); renderResult(); renderPlan(); updateIbm();
+  state.a[id] = v; save(); qNew = QUESTIONS.findIndex(q => q.id === id);
+  stack.update(); stack.pulse(id); renderResult(); renderPlan(); updateIbm();
   const now = complete(state.a);
-  if (!was && now) { stack.celebrate(); countUp(); }
+  if (!was && now) { stack.celebrate(); countUp(); if (motion) $("#sheet").classList.add("fresh"); }
   clearTimeout(advT); renderQ();
-  if (state.step < NQ - 1) advT = setTimeout(() => { state.step++; save(); renderQ(); syncSel(); const t = $("#q-title"); if (t) t.focus({ preventScroll: true }); }, reduce ? 0 : 360);
+  if (state.step < NQ - 1) advT = setTimeout(() => { state.step++; save(); qDir = 1; renderQ(); syncSel(); const t = $("#q-title"); if (t) t.focus({ preventScroll: true }); }, reduce ? 0 : 420);
 }
 function renderResult() {
   const a = state.a, nAns = answered(a), done = nAns === NQ, sc = score(a), b = band(sc);
@@ -1503,6 +1706,7 @@ function renderPlan() {
   html += "<div><span>Priority</span><b>" + PRI[plan.pri] + "</b><i>" + esc(priorityWhy(a)) + "</i></div>";
   html += "<div><span>Dates that bind you</span><ul>" + BIND[a.sector].map(d => "<li>" + esc(d) + "</li>").join("") + "</ul></div></div>";
   html += "<ul class=\"lay\">" + LAYERS.map(L => "<li>" + glyph(a[L.id], 14, true) + esc(L.name) + " <em>" + ST[a[L.id]].label + "</em></li>").join("") + "</ul>";
+  if (done) { const nd = plan.acts.filter(x => state.done[x.id]).length, nt = plan.acts.length; html += "<div class=\"pprog\"><span id=\"pp-t\">" + nd + " of " + nt + " steps done</span><div class=\"pbar\" aria-hidden=\"true\"><i id=\"pp-b\" style=\"width:" + (nt ? (nd / nt * 100).toFixed(1) : 0) + "%\"></i></div></div>"; }
   html += "<div class=\"exp\"><button type=\"button\" class=\"pbtn solid\" id=\"x-copy\">Copy plan as text</button>";
   html += "<button type=\"button\" class=\"pbtn\" id=\"x-md\"" + (canSave ? "" : " hidden") + ">Download Markdown</button>";
   html += "<button type=\"button\" class=\"pbtn\" id=\"x-html\"" + (canSave ? "" : " hidden") + ">Download printable page</button>";
@@ -1542,9 +1746,11 @@ function printPlan() {
   const restore = () => { closed.forEach(d => { d.open = false; }); window.removeEventListener("afterprint", restore); };
   window.addEventListener("afterprint", restore); window.print();
 }
+function updProg() { const t = $("#pp-t"), b = $("#pp-b"); if (!t || !b || !lastPlan) return; const n = lastPlan.acts.filter(x => state.done[x.id]).length, m = lastPlan.acts.length; t.textContent = n + " of " + m + " steps done"; b.style.width = (m ? n / m * 100 : 0).toFixed(1) + "%"; }
 function initExport() {
   const sheet = $("#sheet");
-  sheet.addEventListener("change", e => { const t = e.target; if (t && t.type === "checkbox" && t.id.indexOf("chk-") === 0) { state.done[t.id.slice(4)] = t.checked; save(); } });
+  sheet.addEventListener("change", e => { const t = e.target; if (t && t.type === "checkbox" && t.id.indexOf("chk-") === 0) { state.done[t.id.slice(4)] = t.checked; save(); updProg(); } });
+  sheet.addEventListener("animationend", e => { if (e.target === sheet) sheet.classList.remove("fresh"); });
   sheet.addEventListener("click", async e => {
     const b = e.target.closest ? e.target.closest("button") : null; if (!b || !lastPlan) return;
     if (b.id === "x-copy") {
@@ -1578,12 +1784,12 @@ function renderAge() {
   $("#now-asof").textContent = "As of " + d;
   $("#foot-asof").textContent = "Facts as of " + d + ".";
   $("#ibm-asof").textContent = "Product details as of " + DATA.ibm.asOf + ". Versions change, and IBM's own pages have the current ones.";
-  $("#sv-upkeep").textContent = "Facts were last checked on " + d + ". Countdowns, the plan's dates and the calculator use today's date. News, market figures and product versions are only as fresh as that last check.";
+  $("#sv-upkeep").textContent = "Facts were last checked on " + d + ". Countdowns, the plan's dates and the calculator use today's date. News, adoption figures and product versions are only as fresh as that last check.";
   const stale = n > DATA.staleAfterDays;
   $$("[data-stale]").forEach(el => {
     el.hidden = !stale; if (!stale) return;
     el.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 1.6l7 12.4H1z\" fill=\"#fbb315\"/><path d=\"M8 6v4M8 11.6v.6\" stroke=\"#0b0b0b\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><span></span>";
-    $("span", el).textContent = "This page was last updated " + agoText(n) + ". The check, the plan and the dates still apply. News, market figures and product versions may have moved since.";
+    $("span", el).textContent = "This page was last updated " + agoText(n) + ". The check, the plan and the dates still apply. News, adoption figures and product versions may have moved since.";
   });
 }
 function renderLatest() {
@@ -1598,25 +1804,16 @@ function renderRisk() {
   tb.append(h("tr", {}, h("td", {}, "Built so far"), h("td", {}, R.built.q), h("td", {}, R.built.note)));
   R.notes.forEach(nt => { const d = h("div", {}, h("h3", {}, nt.title)); nt.paras.forEach(t => d.append(h("p", {}, t))); box.append(d); });
 }
-function renderMarket() {
-  const M = DATA.market, tiles = $("#market-tiles"), mv = $("#moves"), rd = $("#reading"), mt = $("#meters");
-  $("#market-h").textContent = M.title; $("#market-lede").textContent = M.lede;
-  M.tiles.forEach(t => tiles.append(h("div", { class: "card tile" }, h("b", {}, t.v), h("span", {}, t.t))));
-  $("#moves-title").textContent = M.movesTitle; $("#moves-note").textContent = M.movesNote;
-  const vs = M.moves.map(x => x.v), lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max(0, Math.max.apply(null, vs)), range = (hi - lo) || 1, zero = (0 - lo) / range * 100;
-  mv.style.setProperty("--zero", zero.toFixed(2) + "%");
-  M.moves.forEach(x => {
-    const bar = h("i", x.v < 0 ? { class: "neg" } : {});
-    bar.style.left = (x.v < 0 ? (x.v - lo) / range * 100 : zero).toFixed(2) + "%"; bar.style.width = (Math.abs(x.v) / range * 100).toFixed(2) + "%";
-    const row = h("div", { class: "mv", tabindex: "0" }, h("span", { class: "mv-n" }, x.n, h("i", {}, x.w)), h("span", { class: "mv-v" }, x.label), h("span", { class: "mv-b" }, bar));
-    row.dataset.tipV = x.tip; row.dataset.tipL = x.src; mv.append(row);
+function renderAdoption() {
+  const A = DATA.adoption, mt = $("#meters");
+  $("#adoption-h").textContent = A.title; $("#adoption-lede").textContent = A.lede;
+  A.readiness.forEach((r, i) => {
+    const b = h("span", { class: "mt-b" }); if (r.v > 0) { const f = h("i"); f.style.setProperty("--v", Math.min(100, r.v) + "%"); b.append(f); }
+    const v = h("span", { class: "mt-v" }, r.label); v._to = r.v; v._suf = r.label.replace(/^[\d.,]+/, "");
+    const row = h("div", { class: "mt" }, v, h("span", { class: "mt-n" }, r.n, h("i", {}, r.src)), b); row.style.setProperty("--i", i); mt.append(row);
   });
-  M.reading.forEach(r => rd.append(h("li", {}, h("b", {}, r.b), " " + r.t)));
-  $("#gap-title").textContent = M.gapTitle; $("#gap-lede").textContent = M.gapLede;
-  M.readiness.forEach(r => {
-    const b = h("span", { class: "mt-b" }); if (r.v > 0) { const f = h("i"); f.style.width = Math.min(100, r.v) + "%"; b.append(f); }
-    mt.append(h("div", { class: "mt" }, h("span", { class: "mt-n" }, r.n, h("i", {}, r.src)), h("span", { class: "mt-v" }, r.label), b));
-  });
+  /* When the list comes into view the bars grow and the figures count up to their values. */
+  mt._in = anim => { if (anim) $$(".mt-v", mt).forEach((v, i) => { v.textContent = "0" + v._suf; setTimeout(() => countTo(v, v._to, n => n + v._suf, 1100), i * 110); }); };
 }
 function renderIbm() {
   const I = DATA.ibm, wv = $("#ibm-waves"), st = $("#ibm-starts"), sd = $("#std-list");
@@ -1636,16 +1833,76 @@ function renderSources() {
   });
 }
 
+/* ---------- motion: reveal on scroll, in-view flags, counters, pointer light ---------- */
+function countTo(el, to, fmt, ms) {
+  if (!motion) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), d = ms || 900;
+  const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function initReveal() {
+  $$("[data-kids]").forEach(box => [...box.children].forEach((c, i) => c.style.setProperty("--i", i)));
+  const els = $$(".sec,[data-kids],[data-rv],.rv");
+  if (!motion) { els.forEach(e => { e.classList.add("in"); if (e._in) e._in(false); }); return; }
+  /* .in is set once, when an element first comes into view. An element's _in function starts its own animation. */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add("in"); if (e.target._in) e.target._in(true); }), { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
+  els.forEach(e => io.observe(e));
+  /* .live is on only while an element is on screen, so looping animations rest when nobody can see them. */
+  const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "80px 0px" });
+  $$("[data-live]").forEach(e => live.observe(e));
+}
+function initTimeline() {
+  const tl = $("#now-tl"); if (!tl) return; const items = $$("li", tl);
+  if (!motion) { items.forEach(li => li.classList.add("on")); return; }
+  items.forEach(li => { li._p = 0; li.style.setProperty("--p", 0); });
+  let near = false, raf = 0;
+  /* Events light up, and the rail between them fills, as they pass a line 72% of the way down the screen. */
+  const upd = () => {
+    raf = 0; const line = window.innerHeight * 0.72, ys = items.map(li => li.getBoundingClientRect().top + 29);
+    items.forEach((li, i) => {
+      if (ys[i] < line) li.classList.add("on");
+      if (i < items.length - 1) { const p = clamp((line - ys[i]) / Math.max(1, ys[i + 1] - ys[i]), 0, 1); if (p > li._p) { li._p = p; li.style.setProperty("--p", p.toFixed(3)); } }
+    });
+  };
+  const req = () => { if (near && !raf) raf = requestAnimationFrame(upd); };
+  new IntersectionObserver(es => { near = es[0].isIntersecting; req(); }, { rootMargin: "25% 0px" }).observe(tl);
+  window.addEventListener("scroll", req, { passive: true }); window.addEventListener("resize", req);
+}
+function initGlow() {
+  if (!window.matchMedia("(hover:hover)").matches) return;
+  $$(".card,.pf,.q,.result").forEach(e => e.classList.add("glow"));
+  let last = null, raf = 0;
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest ? e.target.closest(".glow") : null; if (!el) return;
+    last = [el, e.clientX, e.clientY];
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const r = last[0].getBoundingClientRect(); last[0].style.setProperty("--mx", (last[1] - r.left).toFixed(0) + "px"); last[0].style.setProperty("--my", (last[2] - r.top).toFixed(0) + "px"); });
+  }, { passive: true });
+}
+function heroIn() {
+  const hero = $(".hero"), h1 = hero ? $("h1", hero) : null; if (!h1) return;
+  if (motion) {
+    /* Each word of the headline rises out of its own clipped box. */
+    const words = h1.textContent.trim().split(/\s+/); h1.textContent = "";
+    words.forEach((w, i) => { const inner = h("span", {}, w); inner.style.setProperty("--i", i); h1.append(h("span", { class: "w" }, inner), i < words.length - 1 ? " " : ""); });
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("go")));
+}
+
 /* ---------- nav, progress, routing ---------- */
 function initNav() {
-  const links = $$(".nav a"), map = new Map(links.map(a => [a.getAttribute("href").slice(1), a])), nav = $(".nav");
+  const links = $$(".nav a"), map = new Map(links.map(a => [a.getAttribute("href").slice(1), a])), nav = $(".nav"), ind = $(".nav-ind");
+  const place = a => { if (!ind || !a) return; ind.style.width = a.offsetWidth + "px"; ind.style.transform = "translateX(" + a.offsetLeft + "px)"; ind.style.opacity = "1"; };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return; links.forEach(l => l.classList.remove("on"));
-      const a = map.get(e.target.id); if (a) { a.classList.add("on"); nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2, behavior: reduce ? "auto" : "smooth" }); }
+      const a = map.get(e.target.id); if (a) { a.classList.add("on"); place(a); nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2, behavior: reduce ? "auto" : "smooth" }); }
     }), { rootMargin: "-45% 0px -50% 0px" });
     $$("main section[id]").forEach(s => io.observe(s));
   }
+  const again = () => place($(".nav a.on"));
+  window.addEventListener("resize", again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
   const bar = $("#prog");
   const onScroll = () => { const d = document.documentElement, max = d.scrollHeight - window.innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? clamp(window.scrollY / max, 0, 1) : 0) + ")"; };
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
@@ -1665,11 +1922,16 @@ function initRoute() {
 /* ---------- boot ---------- */
 function start(saved) {
   load(saved);
-  renderAge(); renderLatest(); renderRisk(); renderMarket(); renderIbm(); renderSources();
-  initLattice(); drawQubits(); initMosca(); initDates();
+  renderAge(); renderLatest(); renderRisk(); renderAdoption(); renderIbm(); renderSources();
+  initLattice(); initCountdown(); drawQubits(); initMosca(); initDates();
   stack = initStack(); renderQ(); syncSel(); renderResult(); renderPlan(); updateIbm();
   initExport(); initNav(); initRoute(); bindTips();
-  let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawQubits(); drawRunway(); }, 120); });
+  $("#qchart")._in = anim => { if (anim) drawQubits(true); };
+  initTimeline(); initReveal(); initGlow(); heroIn();
+  /* Redraw the two charts when the width changes. Mobile browsers also fire resize when the address bar hides, and that must not restart them. */
+  let rt = 0, lastW = window.innerWidth;
+  window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(() => { drawQubits(); drawRunway(); }, 120); });
+  window.__pqReady = true;
 }
 start({});
 })();
